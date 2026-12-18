@@ -137,7 +137,7 @@
       // each pair takes the room of its longer word plus a gap, the same on both sides, so the two words meet together
       P = []; total = 0;
       for (let i = 0; i < n; i++) { P.push(total); total += Math.max(wl[i], wr[i]) + fs * 2.2; }
-      speed = A * 0.12;
+      speed = A * 0.10;
       const endL = c - A * AMP_L, endR = c + A * AMP_R, soft = fs * 1.2;
       // words slip into the ampersand rather than stopping at it
       ulL.style.webkitMaskImage = ulL.style.maskImage = `linear-gradient(90deg,#000 ${endL - soft}px,transparent ${endL}px)`;
