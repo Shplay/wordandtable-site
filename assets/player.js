@@ -82,13 +82,21 @@
   if (q) {
     const rows = [...document.querySelectorAll('#all .ep')];
     const count = document.getElementById('count');
+    // ignore case, accents and punctuation (a phone types curly apostrophes), and match every word typed
+    const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+    const texts = rows.map(r => ' ' + norm(r.dataset.text) + ' ');
     const run = () => {
-      const t = q.value.trim().toLowerCase();
+      const words = norm(q.value).split(' ').filter(Boolean);
       let n = 0;
-      rows.forEach(r => { const hit = !t || r.dataset.text.includes(t); r.hidden = !hit; if (hit) n++; });
-      count.textContent = t ? `${n} of ${rows.length} episodes` : `${rows.length} episodes`;
+      rows.forEach((r, i) => { const hit = words.every(w => texts[i].includes(w)); r.hidden = !hit; if (hit) n++; });
+      count.textContent = !words.length ? `${rows.length} episodes`
+        : n ? `${n} of ${rows.length} episodes` : 'No episodes match that search';
     };
-    q.addEventListener('input', run); run();
+    q.addEventListener('input', run);
+    q.addEventListener('search', run);
+    q.addEventListener('keydown', ev => { if (ev.key === 'Enter') { run(); q.blur(); } });
+    run();
   }
 
   /* Preview only: switch views on the page's hash */
