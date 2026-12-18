@@ -87,7 +87,7 @@
       .replace(/[^a-z0-9]+/g, ' ').trim();
     const texts = rows.map(r => ' ' + norm(r.dataset.text) + ' ');
     const run = () => {
-      const words = norm(q.value).split(' ').filter(Boolean);
+      const words = norm(q.value).split(' ').filter(w => w.length > 1 || /\d/.test(w));
       let n = 0;
       rows.forEach((r, i) => { const hit = words.every(w => texts[i].includes(w)); r.hidden = !hit; if (hit) n++; });
       count.textContent = !words.length ? `${rows.length} episodes`
