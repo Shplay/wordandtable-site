@@ -303,6 +303,43 @@ def listen_row():
 </div>"""
 
 
+def read_antinomies():
+    """Pairs for the home page wheel, from antinomies.txt ("First & Second" per line)."""
+    pairs = []
+    try:
+        with open(os.path.join(HERE, "antinomies.txt"), encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "&" not in line:
+                    continue
+                a, b = line.split("&", 1)
+                if a.strip() and b.strip():
+                    pairs.append((a.strip(), b.strip()))
+    except FileNotFoundError:
+        pass
+    return pairs or [("Word", "Table")]
+
+
+PAUSE_ICONS = ('<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+               '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>')
+
+
+def wheel_card(art, season_name):
+    pairs = read_antinomies()
+    left = "".join(f"<li><span>{e(a)}</span></li>" for a, _ in pairs)
+    right = "".join(f"<li><span>{e(b)}</span></li>" for _, b in pairs)
+    both = "".join(f"<li><span>{e(a)} <i>&amp;</i> {e(b)}</span></li>" for a, b in pairs)
+    spoken = "; ".join(f"{e(a)} and {e(b)}" for a, b in pairs)
+    inner = (f'<div class="wheel" data-wheel>'
+             f'<ul class="drum l" aria-hidden="true">{left}</ul>'
+             f'<img class="wheel-art" src="{art}" alt="Word &amp; Table" width="900" height="900">'
+             f'<ul class="drum r" aria-hidden="true">{right}</ul>'
+             f'<ul class="drum both" aria-hidden="true">{both}</ul>'
+             f'<button class="wheel-pause" type="button" aria-pressed="false" aria-label="Pause the turning words" hidden>{PAUSE_ICONS}</button>'
+             f'</div><p class="sr">Word &amp; Table, between {spoken}.</p>')
+    return frame(inner, label=e(season_name) if season_name else "", cls="art wheelcard")
+
+
 def home(show, eps, link, art, season_name):
     latest = eps[0]
     recent = "".join(ep_row(x, link) for x in eps[1:7])
@@ -311,14 +348,14 @@ def home(show, eps, link, art, season_name):
 <div><h3><a href="{link('ep', latest['slug'])}">{e(latest['title'])}</a></h3>
 <div class="meta">{('Episode ' + e(latest['num'])) if latest['num'] else 'Bonus episode'} · {e(latest['date'])} · {e(latest['len'])}</div></div></div>
 <p class="sum">{e(latest['summary'])}</p>""", label="Newest episode", cls="latest")
-    return f"""<section class="hero"><div class="wrap">
-<div>
+    return f"""<section class="hero hero-wheel"><div class="wrap">
+{wheel_card(art, season_name)}
+<div class="hero-text">
 <p class="plate">{kicker}</p>
 <h1>Liturgy, sacrament <em>&amp;</em> the great tradition</h1>
 <p class="subhead">Christian worship, and why it is vital in our world today. With Fr. Alex Wilgus and Fr. Stephen Gauthier.</p>
 {listen_row()}
 </div>
-<div class="art-col">{frame(f'<img src="{art}" alt="Word &amp; Table" width="900" height="900">', label=e(season_name) if season_name else "", cls="art")}</div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap" style="max-width:820px">{latest_card}</div></section>
 {fleuron()}
@@ -532,7 +569,7 @@ def build_preview(show, eps, path, season_setting=None):
               "const c=b.dataset.seasonPick;document.documentElement.dataset.season=c;"
               "document.querySelectorAll('img.season-art,.frame.art img').forEach(i=>i.src=ART[c]);"
               "document.querySelectorAll('[data-season-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));"
-              "document.querySelectorAll('.art-col .label').forEach(l=>l.hidden=true);});")
+              "document.querySelectorAll('.art-col .label,.wheelcard .label').forEach(l=>l.hidden=true);});")
     views = [f'<div class="view" id="v-home" data-nav="">{home(show, eps, link, arts[season], season_name)}</div>',
              f'<div class="view" id="v-episodes" data-nav="episodes">{episodes_page(eps, link)}</div>',
              f'<div class="view" id="v-about" data-nav="about">{about_page(show, link)}</div>']

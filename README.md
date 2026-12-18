@@ -21,6 +21,10 @@ rebuilds within a few minutes. To change which colour goes with which season, ed
 `season_for()` or the `FEASTS` list in `build.py`. To replace a season's art, replace the files in its folder
 (same names and sizes: wordmark.png 900px, icon-180.png, favicon-64.png, original-1600.png).
 
+## The turning pairs on the home page
+
+The pairs that turn beside the Word & Table art (Reformed & Catholic, Scripture & Tradition and so on) live in `antinomies.txt`, one pair per line, written `First & Second`. Edit that file on GitHub to add, remove or reorder pairs; the next build picks them up. On a phone the pairs turn as whole lines under the art. Visitors who ask their device for less motion see the pairs standing still, and anyone can pause them with the small button in the card's corner.
+
 ## Going live (GitHub Pages, free)
 1. Put these files in a GitHub repository (branch `main`).
 2. Repository Settings > Pages > Source: GitHub Actions. The first build runs on the next push.

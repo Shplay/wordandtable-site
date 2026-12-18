@@ -1,0 +1,14 @@
+# The pairs that turn beside the Word & Table art on the home page.
+# One pair per line, written "First & Second". Lines starting with # are skipped.
+# Add, remove or reorder freely; the site picks up changes on its next build.
+Reformed & Catholic
+Scripture & Tradition
+God & Man
+Three & One
+Visible & Invisible
+Bread & Wine
+Flesh & Blood
+Immanent & Transcendent
+Prayer & Practice
+Past & Present
+Already & Not Yet
