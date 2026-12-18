@@ -297,7 +297,7 @@ def member_covers():
 def members_card():
     covers = member_covers()
     if covers:
-        imgs = "".join(f'<li><img src="/assets/members/{e(f)}" alt="" width="180" height="180" loading="lazy"></li>' for f in covers)
+        imgs = "".join(f'<li><img src="/assets/members/{e(f)}" alt="" width="180" height="180"></li>' for f in covers)
         # the row is written twice so the scroll can loop without a seam; the second copy is hidden from screen readers
         art = (f'<div class="covers" aria-label="Members podcast series: {e(", ".join(MEMBER_SERIES))}">'
                f'<ul class="track">{imgs}{imgs.replace("<li>", "<li aria-hidden=\"true\">")}</ul></div>')

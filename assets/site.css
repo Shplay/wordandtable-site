@@ -133,7 +133,7 @@ a.frame:hover{translate:0 -3px}
 .members .copy{max-width:44em}
 .members .series{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--serif);font-size:20px;color:var(--season-ink)}
 /* scrolling row of members podcast cover art */
-.covers{overflow:hidden;margin:0 calc(-1*clamp(24px,3vw,34px));-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.covers{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .covers .track{display:flex;gap:16px;margin:0;padding:4px 0;list-style:none;width:max-content;animation:covers 60s linear infinite}
 .covers:hover .track{animation-play-state:paused}
 .covers li{flex:none}
