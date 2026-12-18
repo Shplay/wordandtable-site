@@ -78,7 +78,7 @@ a.frame:hover{translate:0 -3px}
 /* Fleuron divider */
 .fleuron{display:flex;align-items:center;gap:14px;color:var(--brass-500);margin:0 auto;max-width:520px}
 .fleuron::before,.fleuron::after{content:"";flex:1;height:1px;background:var(--line)}
-.fleuron .amp{flex:none;font-family:var(--serif);font-size:22px;line-height:1;color:var(--season-ink);translate:0 -1px}
+.fleuron .amp{flex:none;font-family:var(--serif);font-size:22px;line-height:1;color:var(--brass-500);translate:0 -1px}
 
 /* Hero */
 .hero{padding:clamp(40px,6vw,84px) 0 clamp(36px,5vw,64px)}

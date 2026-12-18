@@ -20,6 +20,7 @@ NS = {"itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd",
 
 LINKS = {
     "apple": "https://itunes.apple.com/us/podcast/word-table/id1161203280?mt=2",
+    "spotify": "https://open.spotify.com/show/5rBuXKwfZr2vQ8GoOErt23",
     "rss": FEED,
     "patreon": "https://www.patreon.com/wordandtable",
     "members": "https://www.patreon.com/c/wordandtable/membership",
@@ -307,6 +308,7 @@ def ep_row(ep, link):
 def listen_row():
     return f"""<div class="listen">
 <a class="btn solid" href="{LINKS['apple']}">Apple Podcasts</a>
+<a class="btn solid" href="{LINKS['spotify']}">Spotify</a>
 <a class="btn" href="{LINKS['rss']}">RSS feed</a>
 <a class="btn" href="{LINKS['members']}">Members podcast</a>
 </div>"""
@@ -483,7 +485,7 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
 <footer><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r5"></span><span class="r3"></span><span class="r4"></span></div>
 <div class="wrap">
 <div><a class="mark" href="{link('home')}">Word &amp; Table</a><p class="plate" style="margin-top:10px">Liturgy · Sacrament · The great tradition</p></div>
-<div><a href="{LINKS['apple']}">Apple Podcasts</a> · <a href="{LINKS['rss']}">RSS</a> · <a href="{LINKS['patreon']}">Patreon</a> · <a href="{LINKS['facebook']}">Facebook</a><br>
+<div><a href="{LINKS['apple']}">Apple Podcasts</a> · <a href="{LINKS['spotify']}">Spotify</a> · <a href="{LINKS['rss']}">RSS</a> · <a href="{LINKS['patreon']}">Patreon</a> · <a href="{LINKS['facebook']}">Facebook</a><br>
 <a href="mailto:{LINKS['email']}">{LINKS['email']}</a><br>
 A ministry connected with <a href="{LINKS['sphf']}">Saint Paul's House of Formation</a></div>
 </div></footer>
