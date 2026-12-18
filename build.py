@@ -326,16 +326,15 @@ PAUSE_ICONS = ('<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><pat
 
 def wheel_card(mark):
     pairs = read_antinomies()
-    left = "".join(f"<li><span>{e(a)}</span></li>" for a, _ in pairs)
-    right = "".join(f"<li><span>{e(b)}</span></li>" for _, b in pairs)
-    both = "".join(f"<li><span>{e(a)} <i>&amp;</i> {e(b)}</span></li>" for a, b in pairs)
-    spoken = "; ".join(f"{e(a)} and {e(b)}" for a, b in pairs)
+    left = "".join(f"<li>{e(x)}</li>" for x, _ in pairs)
+    right = "".join(f"<li>{e(y)}</li>" for _, y in pairs)
+    spoken = "; ".join(f"{e(x)} and {e(y)}" for x, y in pairs)
     inner = (f'<div class="wheel" data-wheel>'
-             f'<ul class="drum l" aria-hidden="true">{left}</ul>'
+             f'<div class="field" aria-hidden="true"></div>'
              f'<div class="lockup" aria-hidden="true" style="--mark:url({mark})"></div>'
-             f'<ul class="drum r" aria-hidden="true">{right}</ul>'
-             f'<ul class="drum both" aria-hidden="true">{both}</ul>'
-             f'<button class="wheel-pause" type="button" aria-pressed="false" aria-label="Pause the turning words" hidden>{PAUSE_ICONS}</button>'
+             f'<ul class="words l" aria-hidden="true">{left}</ul>'
+             f'<ul class="words r" aria-hidden="true">{right}</ul>'
+             f'<button class="wheel-pause" type="button" aria-pressed="false" aria-label="Pause the moving words" hidden>{PAUSE_ICONS}</button>'
              f'</div><p class="sr">Word &amp; Table, between {spoken}.</p>')
     return f'<div class="wheelcard">{inner}</div>'
 
