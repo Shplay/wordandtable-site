@@ -215,7 +215,7 @@ footer .plate{color:var(--brass-300)}
 .pv button[aria-pressed=true]{background:var(--umber-700);color:var(--parch-50)}
 
 /* Episode titles carry the season's colour so they stand out */
-.ep h3 a,.latest h3 a,.ephead h1{color:var(--season-ink)}
+.ep h3 a,.latest h3 a{color:var(--season-ink)}
 
 /* The search hides rows with the hidden attribute; keep it stronger than .ep's grid display */
 [hidden]{display:none!important}
