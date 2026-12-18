@@ -131,8 +131,8 @@
       });
       if (ratio < 1) w.style.setProperty('--fs', (base * ratio).toFixed(2) + 'px');
       const row = parseFloat(getComputedStyle(shown[0]).fontSize) * 1.3;
-      R = shown[0].clientHeight * 0.42;
-      step = Math.max(2 * Math.atan(row / (2 * R)) * 180 / Math.PI * 1.6, 180 / n, 24);
+      R = row * 2.6;
+      step = Math.max(2 * Math.atan(row / (2 * R)) * 180 / Math.PI * 1.6, 180 / n);
     };
     const draw = () => {
       for (let i = 0; i < n; i++) {
