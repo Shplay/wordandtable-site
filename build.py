@@ -256,14 +256,29 @@ def pick_season(override=None):
 
 # ---------- page pieces ----------
 
-PLAY = ('<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>'
-        '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>')
+_ASSET_V = None
 
-CORNER = ('<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="square">'
+
+def asset_version():
+    # short hash of the stylesheet and script, so a phone never pairs a new page with an old cached stylesheet
+    global _ASSET_V
+    if _ASSET_V is None:
+        import hashlib
+        h = hashlib.sha1()
+        for f in ("site.css", "player.js"):
+            with open(os.path.join(HERE, "assets", f), "rb") as fh:
+                h.update(fh.read())
+        _ASSET_V = h.hexdigest()[:10]
+    return _ASSET_V
+
+PLAY = ('<svg class="i-play" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>'
+        '<svg class="i-pause" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>')
+
+CORNER = ('<svg width="22" height="22" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="square">'
           '<path d="M1 15V1h14" stroke-width="1.6"/><path d="M4.5 11V4.5H11" stroke-width=".8"/>'
           '<path d="M1 20v3M20 1h3" stroke-width=".8"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/></g></svg>')
 
-STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" fill="currentColor"/></svg>'
+STAR = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" fill="currentColor"/></svg>'
 
 
 def frame(inner, label="", cls="", tag="div", attrs=""):
@@ -320,8 +335,8 @@ def read_antinomies():
     return pairs or [("Word", "Table")]
 
 
-PAUSE_ICONS = ('<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
-               '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>')
+PAUSE_ICONS = ('<svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+               '<svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>')
 
 
 def wheel_card(mark, season_name=""):
@@ -442,8 +457,8 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
         tail = f"<script>{preview['js']}</script>"
         icons = ""
     else:
-        head_assets = '<link rel="stylesheet" href="/assets/site.css">'
-        tail = '<script src="/assets/player.js"></script>'
+        head_assets = f'<link rel="stylesheet" href="/assets/site.css?v={asset_version()}">'
+        tail = f'<script src="/assets/player.js?v={asset_version()}"></script>'
         icons = (f'<link rel="icon" type="image/png" href="/assets/seasons/{season}/favicon-64.png">'
                  f'<link rel="apple-touch-icon" href="/assets/seasons/{season}/icon-180.png">'
                  f'<meta property="og:image" content="https://{DOMAIN}/assets/seasons/{season}/original-1600.png">')
