@@ -274,9 +274,8 @@ def asset_version():
 PLAY = ('<svg class="i-play" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>'
         '<svg class="i-pause" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>')
 
-CORNER = ('<svg width="22" height="22" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="square">'
-          '<path d="M1 15V1h14" stroke-width="1.6"/><path d="M4.5 11V4.5H11" stroke-width=".8"/>'
-          '<path d="M1 20v3M20 1h3" stroke-width=".8"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/></g></svg>')
+CORNER = ('<svg width="12" height="12" viewBox="0 0 12 12"><path d="M.75 11.5V.75H11.5" fill="none" '
+          'stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>')
 
 STAR = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" fill="currentColor"/></svg>'
 

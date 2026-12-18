@@ -127,7 +127,8 @@
       if (!W) return false;
       const box = w.getBoundingClientRect(), r = card.getBoundingClientRect();
       inL = r.left - box.left; inR = r.right - box.left; const c = W / 2;
-      const room = Math.min(c - inL - A * AMP_L, inR - c - A * AMP_R) - 14;
+      // the square card is narrow, so size the words by the page room each side of the ampersand
+      const room = Math.min(c - A * AMP_L, W - c - A * AMP_R) * 0.55;
       const widest = Math.max(...L.concat(Rt).map(li => li.offsetWidth));
       const fs0 = parseFloat(getComputedStyle(L[0]).fontSize);
       if (widest > room) w.style.setProperty('--fs', (fs0 * room / widest).toFixed(2) + 'px');

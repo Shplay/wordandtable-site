@@ -63,8 +63,8 @@ nav.main a[aria-current]{color:var(--umber-900);border-color:var(--season-ink)}
 .frame>.in{position:relative;height:100%;background:linear-gradient(180deg,var(--parch-50),var(--parch-100));outline:1px solid color-mix(in oklab,var(--brass-500) 55%,transparent);outline-offset:-7px;padding:clamp(24px,3vw,34px)}
 .frame .label{position:absolute;top:0;left:50%;translate:-50% -50%;padding:3px 14px;white-space:nowrap;background:var(--parch-50);border:1px solid var(--brass-500);z-index:2}
 .frame .c svg{display:block;width:100%;height:100%}
-.frame .c{position:absolute;width:22px;height:22px;color:var(--brass-600);pointer-events:none;z-index:2}
-.frame .tl{top:6px;left:6px}.frame .tr{top:6px;right:6px;rotate:90deg}.frame .br{bottom:6px;right:6px;rotate:180deg}.frame .bl{bottom:6px;left:6px;rotate:270deg}
+.frame .c{position:absolute;width:12px;height:12px;opacity:.85;color:var(--brass-600);pointer-events:none;z-index:2}
+.frame .tl{top:4px;left:4px}.frame .tr{top:4px;right:4px;rotate:90deg}.frame .br{bottom:4px;right:4px;rotate:180deg}.frame .bl{bottom:4px;left:4px;rotate:270deg}
 .frame.art>.in{padding:14px;background:var(--season);outline-color:color-mix(in oklab,var(--season-fg) 40%,transparent)}
 .frame.art .c{color:color-mix(in oklab,var(--season-fg) 75%,var(--brass-400))}
 .frame.art img{display:block;width:100%;height:auto;aspect-ratio:1}
@@ -186,7 +186,7 @@ footer .plate{color:var(--brass-300)}
 /* Home title card: the season card with its brass border and light lettering; pairs scroll in along the ampersand's line and change colour as they enter the card */
 .hero-wheel{overflow-x:clip}
 .hero-wheel .wrap{display:block}
-.wheel{--art:clamp(150px,30vw,360px);--cw:min(calc(var(--art)*1.9),92vw);--fs:clamp(14px,2.6vw,34px);--mid:calc(50% - var(--art)*.01);position:relative;width:100vw;margin-left:calc(50% - 50vw);height:calc(var(--art) + 84px);overflow:hidden}
+.wheel{--art:clamp(150px,30vw,360px);--cw:calc(var(--art) + 28px);--fs:clamp(14px,2.6vw,34px);--mid:calc(50% - var(--art)*.01);position:relative;width:100vw;margin-left:calc(50% - 50vw);height:calc(var(--art) + 84px);overflow:hidden}
 .wheel .titlecard{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--cw)}
 .wheel .titlecard>.in{display:grid;place-items:center;padding:14px}
 .lockup{width:var(--art);height:var(--art);background:var(--season-fg);-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat}
