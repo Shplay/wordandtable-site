@@ -1,0 +1,31 @@
+# Word & Table website
+
+A small static site for wordandtablepodcast.com. Episodes come straight from the
+Simplecast RSS feed (feeds.simplecast.com/0iZBiX_3), so publishing an episode in
+Simplecast is all it takes; the site picks it up on its next daily build.
+
+- `build.py` reads the feed and writes the site into `_site/` (home, all episodes with
+  search, one page per episode, about, 404). Standard-library Python only.
+- `assets/site.css`, `assets/player.js` are the look (after PaulBase) and the audio player.
+- `assets/seasons/<colour>/` holds each season's wordmark art: purple, green, gold, red, white.
+- `.github/workflows/build.yml` rebuilds and publishes every day on GitHub Pages.
+- `python3 build.py --feed sample/feed-sample.xml --preview preview.html` makes the one-file preview.
+
+## Changing the season
+`season.txt` holds one word. `auto` (the default) picks the art from the church calendar
+each morning: Advent and Lent purple, Christmas and the Epiphany white, the seasons after
+Epiphany and Pentecost green, Holy Week and Pentecost red, Eastertide gold. To fix a colour
+by hand, write `purple`, `green`, `gold`, `red` or `white` instead and commit; the site
+rebuilds within a few minutes. To change which colour goes with which season, edit
+`season_for()` in `build.py`. To replace a season's art, replace the files in its folder
+(same names and sizes: wordmark.png 900px, icon-180.png, favicon-64.png, original-1600.png).
+
+## Going live (GitHub Pages, free)
+1. Put these files in a GitHub repository (branch `main`).
+2. Repository Settings > Pages > Source: GitHub Actions. The first build runs on the next push.
+3. In Simplecast, remove wordandtablepodcast.com as the website's custom domain, so the
+   mini site goes back to wordandtable.simplecast.com. The feed and audio stay on Simplecast.
+4. At the domain registrar, set DNS:
+   - `@` A records: 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
+   - `www` CNAME: shplay.github.io
+5. Settings > Pages > Custom domain: wordandtablepodcast.com, then tick Enforce HTTPS once offered.

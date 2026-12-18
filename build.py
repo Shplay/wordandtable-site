@@ -1,0 +1,519 @@
+#!/usr/bin/env python3
+"""Build the Word & Table website from the Simplecast RSS feed.
+
+  python3 build.py                      # read the live feed, write the site to ./_site
+  python3 build.py --feed sample/feed-sample.xml --out _site
+  python3 build.py --feed sample/feed-sample.xml --preview preview.html
+
+Uses only the Python standard library, so it runs anywhere (including GitHub Actions).
+Every run rewrites the whole site, so new episodes show up on the next build.
+"""
+import argparse, datetime as dt, email.utils, html, json, os, re, shutil, urllib.request
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+
+FEED = "https://feeds.simplecast.com/0iZBiX_3"
+DOMAIN = "wordandtablepodcast.com"
+HERE = os.path.dirname(os.path.abspath(__file__))
+NS = {"itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd",
+      "content": "http://purl.org/rss/1.0/modules/content/"}
+
+LINKS = {
+    "apple": "https://itunes.apple.com/us/podcast/word-table/id1161203280?mt=2",
+    "rss": FEED,
+    "patreon": "https://www.patreon.com/wordandtable",
+    "members": "https://www.patreon.com/c/wordandtable/membership",
+    "facebook": "https://www.facebook.com/wordandtablepodcast",
+    "index": "https://saintpaulshouseofformation.com/w-t-topics/",
+    "sphf": "https://saintpaulshouseofformation.com/",
+    "email": "wordtablepodcast@gmail.com",
+}
+
+try:
+    from zoneinfo import ZoneInfo
+    TZ = ZoneInfo("America/Chicago")
+except Exception:  # pragma: no cover
+    TZ = dt.timezone.utc
+
+e = html.escape
+
+
+# ---------- reading the feed ----------
+
+class Clean(HTMLParser):
+    """Keep only simple formatting and links from the show notes, and repair two known bad links."""
+    OK = {"p", "br", "a", "strong", "em", "b", "i", "ul", "ol", "li"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in self.OK:
+            return
+        if tag == "a":
+            href = fix_link(dict(attrs).get("href") or "")
+            if not re.match(r"^(https?:|mailto:)", href):
+                self.out.append("<a>")
+                return
+            self.out.append(f'<a href="{e(href)}" rel="noopener">')
+        elif tag == "br":
+            self.out.append("<br>")
+        else:
+            self.out.append(f"<{tag}>")
+
+    def handle_endtag(self, tag):
+        if tag in self.OK and tag != "br":
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        self.out.append(e(data))
+
+
+def fix_link(href):
+    href = href.strip()
+    if href.startswith("https://dashboard.simplecast.com") and href.rstrip("/").endswith("saintpaulshouseofformation.com"):
+        return LINKS["sphf"]
+    if href.startswith("http://mailto:") or href.startswith("https://mailto:"):
+        return "mailto:" + href.split("mailto:", 1)[1].strip("/")
+    return href
+
+
+def clean_notes(raw):
+    c = Clean()
+    c.feed(raw or "")
+    return "".join(c.out).replace("<p></p>", "")
+
+
+def slugify(title):
+    s = re.sub(r"[^a-z0-9]+", "-", title.lower().replace("&", " and ")).strip("-")
+    return s or "episode"
+
+
+def hms(text):
+    parts = [int(p) for p in (text or "0").split(":") if p.strip().isdigit()]
+    secs = 0
+    for p in parts:
+        secs = secs * 60 + p
+    return secs
+
+
+def nice_len(secs):
+    h, m = divmod(round(secs / 60), 60)
+    return f"{h} hr {m} min" if h else f"{m} min"
+
+
+def read_feed(src):
+    if re.match(r"^https?://", src):
+        req = urllib.request.Request(src, headers={"User-Agent": "word-and-table-site-builder"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read()
+    else:
+        with open(src, "rb") as f:
+            data = f.read()
+    root = ET.fromstring(data)
+    ch = root.find("channel")
+    show = {"title": ch.findtext("title", "Word & Table"), "about": ch.findtext("description", "")}
+    eps, seen = [], set()
+    for it in ch.findall("item"):
+        enc = it.find("enclosure")
+        if enc is None:
+            continue
+        title = (it.findtext("title") or "").strip()
+        num = (it.findtext("itunes:episode", "", NS) or "").strip()
+        kind = (it.findtext("itunes:episodeType", "full", NS) or "full").strip()
+        slug = slugify(title)
+        if slug in seen:
+            slug = f"{slug}-{num or len(seen)}"
+        seen.add(slug)
+        when = email.utils.parsedate_to_datetime(it.findtext("pubDate")).astimezone(TZ)
+        secs = hms(it.findtext("itunes:duration", "", NS))
+        notes = it.findtext("content:encoded", "", NS) or it.findtext("description", "")
+        eps.append({
+            "id": (it.findtext("guid") or slug).strip(),
+            "title": title, "slug": slug, "num": num, "kind": kind,
+            "date": when.strftime("%B %-d, %Y"), "iso": when.date().isoformat(),
+            "secs": secs, "len": nice_len(secs),
+            "summary": (it.findtext("itunes:summary", "", NS) or "").strip(),
+            "keywords": [k.strip() for k in (it.findtext("itunes:keywords", "", NS) or "").split(",") if k.strip()],
+            "notes": clean_notes(notes),
+            "audio": enc.get("url"),
+        })
+    return show, eps
+
+
+# ---------- the liturgical season ----------
+# season.txt holds one word: auto, purple, green, gold, red or white.
+# "auto" picks the colour from the church calendar on the day the site is built (it rebuilds every morning).
+
+SEASON_COLOURS = ("purple", "green", "gold", "red", "white")
+
+
+def easter(year):
+    a, b, c = year % 19, year // 100, year % 100
+    d, e_ = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e_ + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = (h + l - 7 * m + 114) % 31 + 1
+    return dt.date(year, month, day)
+
+
+def advent_sunday(year):
+    xmas = dt.date(year, 12, 25)
+    back = xmas.isoweekday() % 7 or 7          # days back to the Sunday before Christmas
+    return xmas - dt.timedelta(days=back + 21)
+
+
+def season_for(day):
+    """(colour, name) for a date. Edit this table to change which art shows when."""
+    y = day.year
+    ea = easter(y)
+    ash, palm = ea - dt.timedelta(days=46), ea - dt.timedelta(days=7)
+    pent, trin = ea + dt.timedelta(days=49), ea + dt.timedelta(days=56)
+    adv = advent_sunday(y)
+    if day >= dt.date(y, 12, 25) or day <= dt.date(y, 1, 5):
+        return "white", "Christmas"
+    if day >= adv:
+        return "purple", "Advent"
+    if day == dt.date(y, 1, 6):
+        return "white", "The Epiphany"
+    if day < ash:
+        return "green", "Season after Epiphany"
+    if day < palm:
+        return "purple", "Lent"
+    if day < ea:
+        return "red", "Holy Week"
+    if day < pent:
+        return "gold", "Eastertide"
+    if day < trin:
+        return "red", "Pentecost"
+    return "green", "Season after Pentecost"
+
+
+def pick_season(override=None):
+    setting = (override or "").strip().lower()
+    if not setting:
+        try:
+            with open(os.path.join(HERE, "season.txt"), encoding="utf-8") as f:
+                setting = f.read().strip().lower()
+        except FileNotFoundError:
+            setting = "auto"
+    today = dt.datetime.now(TZ).date()
+    colour, name = season_for(today)
+    if setting in SEASON_COLOURS and setting != colour:
+        return setting, ""
+    return colour, name
+
+
+# ---------- page pieces ----------
+
+PLAY = ('<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>'
+        '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>')
+
+CORNER = ('<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="square">'
+          '<path d="M1 15V1h14" stroke-width="1.6"/><path d="M4.5 11V4.5H11" stroke-width=".8"/>'
+          '<path d="M1 20v3M20 1h3" stroke-width=".8"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/></g></svg>')
+
+STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" fill="currentColor"/></svg>'
+
+
+def frame(inner, label="", cls="", tag="div", attrs=""):
+    corners = "".join(f'<span class="c {p}" aria-hidden="true">{CORNER}</span>' for p in ("tl", "tr", "br", "bl"))
+    lab = f'<span class="label plate">{label}</span>' if label else ""
+    return f'<{tag} class="frame {cls}"{attrs}><div class="in">{lab}{inner}</div>{corners}</{tag}>'
+
+
+def fleuron():
+    return f'<div class="fleuron" aria-hidden="true">{STAR}</div>'
+
+
+def play_btn(ep, label=None):
+    return (f'<button class="play" type="button" data-ep="{e(ep["id"])}" aria-pressed="false" '
+            f'aria-label="{e(label or "Play " + ep["title"])}">{PLAY}</button>')
+
+
+def ep_num(ep):
+    return f'<small>Episode</small>{e(ep["num"])}' if ep["num"] else "<small>Bonus</small>✠"
+
+
+def ep_row(ep, link):
+    text = " ".join([ep["title"], ep["summary"], " ".join(ep["keywords"]), ep["num"]]).lower()
+    return f"""<li class="ep" data-text="{e(text)}">
+<div class="num">{ep_num(ep)}</div>
+<div><h3><a href="{link('ep', ep['slug'])}">{e(ep['title'])}</a></h3>
+<p>{e(ep['summary'])}</p>
+<div class="meta">{e(ep['date'])} · {e(ep['len'])}</div></div>
+{play_btn(ep)}</li>"""
+
+
+def listen_row():
+    return f"""<div class="listen">
+<a class="btn solid" href="{LINKS['apple']}">Apple Podcasts</a>
+<a class="btn" href="{LINKS['rss']}">RSS feed</a>
+<a class="btn" href="{LINKS['members']}">Members podcast</a>
+</div>"""
+
+
+def home(show, eps, link, art, season_name):
+    latest = eps[0]
+    recent = "".join(ep_row(x, link) for x in eps[1:7])
+    kicker = "A weekly podcast" + (f" · {e(season_name)} {dt.datetime.now(TZ).year}" if season_name else "")
+    latest_card = frame(f"""<div class="row">{play_btn(latest)}
+<div><h3><a href="{link('ep', latest['slug'])}">{e(latest['title'])}</a></h3>
+<div class="meta">{('Episode ' + e(latest['num'])) if latest['num'] else 'Bonus episode'} · {e(latest['date'])} · {e(latest['len'])}</div></div></div>
+<p class="sum">{e(latest['summary'])}</p>""", label="Newest episode")
+    return f"""<section class="hero"><div class="wrap">
+<div>
+<p class="plate">{kicker}</p>
+<h1>Liturgy, sacrament <em>&amp;</em> the great tradition</h1>
+<p class="subhead">Christian worship, and why it is vital in our world today. With Fr. Alex Wilgus and Fr. Stephen Gauthier.</p>
+{listen_row()}
+</div>
+<div class="art-col">{frame(f'<img src="{art}" alt="Word &amp; Table" width="900" height="900">', label=e(season_name) if season_name else "", cls="art")}</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap" style="max-width:820px">{latest_card}</div></section>
+{fleuron()}
+<section class="band"><div class="wrap">
+<div class="head"><h2>Recent episodes</h2><a href="{link('episodes')}">All episodes</a></div>
+<ul class="eps">{recent}</ul>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+{frame(f'''<div class="grid members"><div>
+<p class="plate" style="color:var(--brass-300)">For members</p>
+<h2>The members podcast</h2>
+<p>Go book by book through Scripture with Fr. Alex and Fr. Stephen. Members on Patreon get every series and its full archive.</p>
+<div class="listen"><a class="btn" href="{LINKS['members']}">Join on Patreon</a></div></div>
+<ul><li>John</li><li>Exodus</li><li>Hebrews</li><li>Ecclesiastes</li><li>1 Corinthians</li></ul></div>''', label="Members", cls="dark")}
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="tiles">
+{frame(f'<h3>Episodes by topic</h3><p>Looking for baptism, the Eucharist, the Daily Office or the councils? The topic index gathers years of episodes in one place.</p><a class="more" href="{LINKS["index"]}">Open the topic index</a>', label="Index", cls="tile")}
+{frame(f'<h3>Saint Paul&#39;s House of Formation</h3><p>Courses in Scripture, theology and worship for Anglicans who want to go deeper.</p><a class="more" href="{LINKS["sphf"]}">See the courses</a>', label="Courses", cls="tile")}
+{frame(f'<h3>Write to the show</h3><p>Questions, ideas for an episode, or a note about something we said.</p><a class="more" href="mailto:{LINKS["email"]}">Email us</a>', label="Letters", cls="tile")}
+</div></div></section>"""
+
+
+def episodes_page(eps, link):
+    rows = "".join(ep_row(x, link) for x in eps)
+    return f"""<section class="band"><div class="wrap">
+<p class="plate">The archive</p>
+<h1>All episodes</h1>
+<div class="search"><label class="sr" for="q">Search episodes</label>
+<input id="q" type="search" placeholder="Search by title or topic, like baptism or Nicaea" autocomplete="off">
+</div>
+<p class="count" id="count"></p>
+<ul class="eps" id="all">{rows}</ul>
+</div></section>"""
+
+
+def episode_page(ep, prev, nxt, link):
+    num = f'Episode {e(ep["num"])}' if ep["num"] else "Bonus episode"
+    tags = "".join(f"<li>{e(k)}</li>" for k in ep["keywords"])
+    pager = ""
+    if nxt or prev:
+        pager = '<nav class="pager">' + (
+            f'<a href="{link("ep", nxt["slug"])}">Newer: {e(nxt["title"])}</a>' if nxt else "<span></span>") + (
+            f'<a href="{link("ep", prev["slug"])}">Older: {e(prev["title"])}</a>' if prev else "") + "</nav>"
+    return f"""<section class="ephead"><div class="wrap">
+<p class="plate">{num} · {e(ep['date'])} · {e(ep['len'])}</p>
+<h1>{e(ep['title'])}</h1>
+<div class="row">{play_btn(ep)}<span>Listen now, or <a href="{e(ep['audio'])}">download the MP3</a></span></div>
+</div></section>
+<section class="band"><div class="wrap"><div class="notes">
+{ep['notes']}
+{('<ul class="tags" aria-label="Topics">' + tags + '</ul>') if tags else ''}
+{pager}
+</div></div></section>"""
+
+
+def about_page(show, link):
+    return f"""<section class="band"><div class="wrap"><div class="notes">
+<p class="plate">About the show</p>
+<h1>Word &amp; Table</h1>
+<p>{e(show['about'])}</p>
+</div>
+<div class="hosts">
+<div class="host"><h3>Fr. Alex Wilgus</h3><p>Host. Rector at Redemption Anglican Church in The Colony, Texas.</p></div>
+<div class="host"><h3>Fr. Stephen Gauthier</h3><p>Canon Theologian of the Diocese of the Upper Midwest in the Anglican Church in North America.</p></div>
+</div>
+<div class="notes" style="margin-top:40px">
+<h2>Get in touch</h2>
+<p>Questions, ideas for episodes, or a note about something we said: write to us at <a href="mailto:{LINKS['email']}">{LINKS['email']}</a>.</p>
+<h2>Support the show</h2>
+<p>Word &amp; Table is listener supported. Members on <a href="{LINKS['patreon']}">Patreon</a> get our members podcast and its full archive.</p>
+<p class="meta">Music by Richard Proulx and the Cathedral Singers from <i>Sublime Chant</i>. Copyright GIA Publications.</p>
+</div></div></section>"""
+
+
+def layout(title, body, link, art, season, eps_json, desc, current="", preview=None, canonical=""):
+    """preview: None for the real site, or a dict with css, js, favicon and a bar of extra HTML."""
+    nav = [("episodes", "Episodes"), ("about", "About"), ("members", "Members")]
+    links = "".join(
+        f'<a href="{LINKS["members"] if k == "members" else link(k)}"{" aria-current=\"page\"" if k == current else ""}>{t}</a>'
+        for k, t in nav)
+    links += f'<a href="{LINKS["index"]}">Topic index</a>'
+    if preview:
+        head_assets = f"<style>{preview['css']}</style>"
+        tail = f"<script>{preview['js']}</script>"
+        icons = ""
+    else:
+        head_assets = '<link rel="stylesheet" href="/assets/site.css">'
+        tail = '<script src="/assets/player.js"></script>'
+        icons = (f'<link rel="icon" type="image/png" href="/assets/seasons/{season}/favicon-64.png">'
+                 f'<link rel="apple-touch-icon" href="/assets/seasons/{season}/icon-180.png">'
+                 f'<meta property="og:image" content="https://{DOMAIN}/assets/seasons/{season}/original-1600.png">')
+    canon = f'<link rel="canonical" href="https://{DOMAIN}{canonical}">' if canonical else ""
+    theme = {"purple": "#4A1466", "green": "#115442", "gold": "#987D5B", "red": "#E53023", "white": "#FFFFFF"}[season]
+    return f"""<!DOCTYPE html>
+<html lang="en" data-season="{season}"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="claude:search" content="A podcast website for Word &amp; Table, a weekly show on Anglican liturgy and sacrament. Visitors play episodes in a built-in player, search the full episode list and read show notes. Parchment and brass with classic serif capitals; the colours and wordmark change with the liturgical season.">
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="{theme}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
+{canon}{icons}
+<link rel="alternate" type="application/rss+xml" title="Word &amp; Table" href="{FEED}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Cormorant:ital,wght@0,500;0,600;0,700;1,500&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+{head_assets}
+</head><body{' data-preview="1"' if preview else ''}>
+<header class="top"><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span><span class="r4"></span><span class="r5"></span></div>
+<div class="wrap">
+<a class="mark" href="{link('home')}"><img class="season-art" src="{art}" alt="" width="44" height="44">Word &amp; Table</a>
+<nav class="main" aria-label="Main">{links}</nav>
+</div></header>
+{preview['bar'] if preview else ''}
+<main>{body}</main>
+<footer><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span><span class="r4"></span><span class="r5"></span></div>
+<div class="wrap">
+<div><a class="mark" href="{link('home')}">Word &amp; Table</a><p class="plate" style="margin-top:10px">Liturgy · Sacrament · The great tradition</p></div>
+<div><a href="{LINKS['apple']}">Apple Podcasts</a> · <a href="{LINKS['rss']}">RSS</a> · <a href="{LINKS['patreon']}">Patreon</a> · <a href="{LINKS['facebook']}">Facebook</a><br>
+<a href="mailto:{LINKS['email']}">{LINKS['email']}</a><br>
+A ministry connected with <a href="{LINKS['sphf']}">Saint Paul's House of Formation</a></div>
+</div></footer>
+<div id="player" aria-label="Audio player"><div class="wrap">
+<button id="p-main" class="play" type="button" aria-pressed="false" aria-label="Play">{PLAY}</button>
+<div><div class="title" id="p-title"></div>
+<div class="bar"><span id="p-cur">0:00</span><label class="sr" for="p-seek">Position</label><input id="p-seek" type="range" min="0" max="1000" value="0"><span id="p-len"></span></div></div>
+<div class="ctl"><button class="sm" id="p-back" type="button" aria-label="Back 15 seconds">−15</button><button class="sm" id="p-fwd" type="button" aria-label="Forward 30 seconds">+30</button><button class="sm" id="p-speed" type="button" aria-label="Playback speed">1×</button></div>
+<p class="msg" id="p-msg" role="status"></p>
+</div></div>
+<script type="application/json" id="eps">{eps_json}</script>
+{tail}
+</body></html>"""
+
+
+def player_json(eps):
+    data = [{"id": x["id"], "title": x["title"], "num": x["num"], "audio": x["audio"],
+             "dur": "%d:%02d:%02d" % (x["secs"] // 3600, x["secs"] % 3600 // 60, x["secs"] % 60) if x["secs"] >= 3600
+             else "%d:%02d" % (x["secs"] // 60, x["secs"] % 60)} for x in eps]
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+# ---------- writing ----------
+
+def build_site(show, eps, out, season_setting=None):
+    season, season_name = pick_season(season_setting)
+    art = f"/assets/seasons/{season}/wordmark.png"
+
+    def link(kind, slug=""):
+        return {"home": "/", "episodes": "/episodes/", "about": "/about/"}.get(kind, f"/episodes/{slug}/")
+
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    os.makedirs(os.path.join(out, "assets"))
+    for f in ("site.css", "player.js"):
+        shutil.copy(os.path.join(HERE, "assets", f), os.path.join(out, "assets", f))
+    shutil.copytree(os.path.join(HERE, "assets", "seasons", season), os.path.join(out, "assets", "seasons", season),
+                    ignore=shutil.ignore_patterns("preview.png"))
+
+    def write(path, text):
+        full = os.path.join(out, path.strip("/"), "index.html") if not path.endswith(".html") else os.path.join(out, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def page(title, body, eps_json, d, current="", canonical=""):
+        return layout(title, body, link, art, season, eps_json, d, current, canonical=canonical)
+
+    allj = player_json(eps)
+    desc = "Word & Table: a weekly podcast on liturgy, sacrament and the great tradition of Christian worship."
+    write("/", page("Word & Table podcast", home(show, eps, link, art, season_name), player_json(eps[:7]), desc, canonical="/"))
+    write("/episodes/", page("All episodes · Word & Table", episodes_page(eps, link), allj, desc, "episodes", "/episodes/"))
+    write("/about/", page("About · Word & Table", about_page(show, link), "[]", desc, "about", "/about/"))
+    for i, ep in enumerate(eps):
+        prev = eps[i + 1] if i + 1 < len(eps) else None
+        nxt = eps[i - 1] if i > 0 else None
+        write(f"/episodes/{ep['slug']}/", page(f"{ep['title']} · Word & Table", episode_page(ep, prev, nxt, link),
+                                               player_json([ep]), ep["summary"] or desc, "episodes", f"/episodes/{ep['slug']}/"))
+    write("404.html", page("Page not found · Word & Table",
+                           '<section class="band"><div class="wrap"><h1>That page isn\'t here</h1><p>Try <a href="/episodes/">all episodes</a> or the <a href="/">home page</a>.</p></div></section>',
+                           "[]", desc))
+    with open(os.path.join(out, "CNAME"), "w") as f:
+        f.write(DOMAIN + "\n")
+    with open(os.path.join(out, "episodes.json"), "w", encoding="utf-8") as f:
+        json.dump([{k: x[k] for k in ("title", "slug", "num", "iso", "len", "summary", "audio")} for x in eps], f, ensure_ascii=False)
+    print(f"Built {len(eps)} episodes into {out} in the {season} season ({season_name or 'set by hand'})")
+
+
+def build_preview(show, eps, path, season_setting=None):
+    import base64
+    season, season_name = pick_season(season_setting)
+
+    def link(kind, slug=""):
+        return {"home": "#home", "episodes": "#episodes", "about": "#about"}.get(kind, f"#ep-{slug}")
+
+    with open(os.path.join(HERE, "assets", "site.css"), encoding="utf-8") as f:
+        css = f.read()
+    with open(os.path.join(HERE, "assets", "player.js"), encoding="utf-8") as f:
+        js = f.read()
+    arts = {}
+    for c in SEASON_COLOURS:
+        with open(os.path.join(HERE, "assets", "seasons", c, "preview.png"), "rb") as f:
+            arts[c] = "data:image/png;base64," + base64.b64encode(f.read()).decode()
+    names = {"purple": "Purple", "white": "White", "green": "Green", "red": "Red", "gold": "Gold"}
+    buttons = "".join(f'<button type="button" data-season-pick="{c}" aria-pressed="{str(c == season).lower()}">{names[c]}</button>'
+                      for c in ("purple", "white", "green", "red", "gold"))
+    bar = (f'<div class="pv"><div class="wrap"><span>Preview with the five newest episodes. '
+           f'Try each season\'s art:</span>{buttons}</div></div>')
+    switch = ("const ART=" + json.dumps(arts) + ";"
+              "document.addEventListener('click',ev=>{const b=ev.target.closest('[data-season-pick]');if(!b)return;"
+              "const c=b.dataset.seasonPick;document.documentElement.dataset.season=c;"
+              "document.querySelectorAll('img.season-art,.frame.art img').forEach(i=>i.src=ART[c]);"
+              "document.querySelectorAll('[data-season-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));"
+              "document.querySelectorAll('.art-col .label').forEach(l=>l.hidden=true);});")
+    views = [f'<div class="view" id="v-home" data-nav="">{home(show, eps, link, arts[season], season_name)}</div>',
+             f'<div class="view" id="v-episodes" data-nav="episodes">{episodes_page(eps, link)}</div>',
+             f'<div class="view" id="v-about" data-nav="about">{about_page(show, link)}</div>']
+    for i, ep in enumerate(eps):
+        prev = eps[i + 1] if i + 1 < len(eps) else None
+        nxt = eps[i - 1] if i > 0 else None
+        views.append(f'<div class="view" id="v-ep-{ep["slug"]}" data-nav="episodes">{episode_page(ep, prev, nxt, link)}</div>')
+    page = layout("Word & Table website preview", "".join(views), link, arts[season], season, player_json(eps),
+                  "Preview of the new Word & Table website.", preview={"css": css, "js": js + "\n" + switch, "bar": bar})
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page)
+    print(f"Wrote preview {path} in the {season} season")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--feed", default=FEED)
+    ap.add_argument("--out", default="_site")
+    ap.add_argument("--preview")
+    ap.add_argument("--season", help="purple, green, gold, red, white or auto (default: what season.txt says)")
+    a = ap.parse_args()
+    show, eps = read_feed(a.feed)
+    if not eps:
+        raise SystemExit("The feed had no episodes, so nothing was built.")
+    if a.preview:
+        build_preview(show, eps, a.preview, a.season)
+    else:
+        build_site(show, eps, a.out, a.season)

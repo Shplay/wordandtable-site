@@ -1,0 +1,196 @@
+/* Word & Table site styles.
+   The look follows PaulBase (parchment, brass rules, Cormorant capitals, Rubik text), without its moving wheels.
+   The season colour comes from the season's wordmark art: <html data-season="purple"> and so on.
+   To change a season's colours, edit its line under "Seasons"; its art lives in assets/seasons/<colour>/. */
+:root{
+  color-scheme:light;
+  --parch-50:#fcfaf5;--parch-100:#f6f1e5;--parch-200:#ece5d3;--parch-300:#ddd3bb;
+  --brass-300:#d4c78f;--brass-400:#c2b06c;--brass-500:#ae9d58;--brass-600:#8f7f40;--brass-700:#6e612f;
+  --umber-500:#6b6555;--umber-600:#5c523b;--umber-700:#463f2e;--umber-800:#2f2a1f;--umber-900:#1f1b14;
+  --ink:var(--umber-800);--soft:var(--umber-500);
+  --line:color-mix(in oklab,var(--brass-500) 45%,transparent);
+  --display:"Cormorant SC","Cormorant",Georgia,serif;
+  --serif:"Cormorant","Cormorant Garamond",Georgia,serif;
+  --body:"Rubik",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --season:#115442;--season-fg:#E7EEEC;--season-ink:#115442;--season-edge:transparent;
+}
+
+/* Seasons: background and lettering colours read from the art files; ink is a shade dark enough for text on parchment */
+[data-season=purple]{--season:#4A1466;--season-fg:#EDE7EF;--season-ink:#4A1466}
+[data-season=green]{--season:#115442;--season-fg:#E7EEEC;--season-ink:#115442}
+[data-season=gold]{--season:#987D5B;--season-fg:#F4F2EE;--season-ink:#6B5638}
+[data-season=red]{--season:#E53023;--season-fg:#FCEAE9;--season-ink:#B3241A}
+[data-season=white]{--season:#FFFFFF;--season-fg:#FF1A1A;--season-ink:#C2141A;--season-edge:var(--brass-400)}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px;background:var(--parch-100)}
+body{margin:0;color:var(--ink);font:16.5px/1.7 var(--body);letter-spacing:.012em;overflow-x:clip;padding-bottom:96px;
+  background:var(--parch-100);
+  background-image:radial-gradient(ellipse at 50% -10%,rgb(255 255 255/.65),transparent 60%),radial-gradient(ellipse at 50% 120%,rgb(174 157 88/.10),transparent 55%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased}
+::selection{background:var(--brass-300);color:var(--umber-900)}
+a{color:inherit}
+img,svg{max-width:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.08;margin:0 0 .4em;color:var(--umber-600)}
+h1{font-size:clamp(36px,6vw,60px);text-transform:uppercase;letter-spacing:.06em}
+h2{font-size:clamp(26px,3.4vw,34px);text-transform:uppercase;letter-spacing:.07em}
+h3{font-size:23px;line-height:1.2;font-weight:600}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--brass-600);outline-offset:3px}
+
+/* Engraved plate labels and secondary headlines */
+.plate{font:500 11.5px/1.4 var(--body);text-transform:uppercase;letter-spacing:.18em;color:var(--umber-500)}
+.subhead{font-family:var(--serif);font-weight:500;letter-spacing:.02em;line-height:1.35;color:var(--brass-700);font-size:clamp(21px,2.4vw,25px)}
+
+/* Liturgical ribbon with all five season colours */
+.ribbon{display:flex;height:4px}
+.ribbon span{flex:1}
+.ribbon .r1{background:#4A1466}.ribbon .r2{background:#fff;box-shadow:inset 0 0 0 1px var(--brass-400)}.ribbon .r3{background:#115442}.ribbon .r4{background:#E53023}.ribbon .r5{background:#987D5B}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--parch-50) 90%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:8px 22px;min-height:70px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.08em;color:var(--umber-600);white-space:nowrap}
+.mark img{width:44px;height:44px;display:block;box-shadow:0 0 0 1px var(--season-edge)}
+nav.main{display:flex;gap:0 4px;flex-wrap:wrap;margin-left:auto}
+nav.main a{text-decoration:none;padding:12px 8px;font:500 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--umber-500);border-bottom:1px solid transparent}
+nav.main a:hover{color:var(--umber-800);border-color:var(--brass-400)}
+nav.main a[aria-current]{color:var(--umber-900);border-color:var(--season-ink)}
+
+/* Brass frame, PaulBase's signature container */
+.frame{position:relative;padding:2px;background:linear-gradient(135deg,var(--brass-300),var(--brass-600) 30%,var(--brass-400) 55%,var(--brass-700) 80%,var(--brass-400));box-shadow:0 1px 0 rgb(255 255 255/.6) inset,0 18px 40px -24px rgb(47 42 31/.45)}
+.frame>.in{position:relative;height:100%;background:linear-gradient(180deg,var(--parch-50),var(--parch-100));outline:1px solid color-mix(in oklab,var(--brass-500) 55%,transparent);outline-offset:-7px;padding:clamp(24px,3vw,34px)}
+.frame .label{position:absolute;top:0;left:50%;translate:-50% -50%;padding:3px 14px;white-space:nowrap;background:var(--parch-50);border:1px solid var(--brass-500);z-index:2}
+.frame .c{position:absolute;width:22px;height:22px;color:var(--brass-600);pointer-events:none;z-index:2}
+.frame .tl{top:6px;left:6px}.frame .tr{top:6px;right:6px;rotate:90deg}.frame .br{bottom:6px;right:6px;rotate:180deg}.frame .bl{bottom:6px;left:6px;rotate:270deg}
+.frame.art>.in{padding:14px;background:var(--season);outline-color:color-mix(in oklab,var(--season-fg) 40%,transparent)}
+.frame.art .c{color:color-mix(in oklab,var(--season-fg) 75%,var(--brass-400))}
+[data-season=white] .frame.art .c{color:var(--brass-600)}
+.frame.art img{display:block;width:100%;height:auto;aspect-ratio:1}
+.frame.dark>.in{background:radial-gradient(ellipse at 30% 0%,rgb(174 157 88/.14),transparent 60%),linear-gradient(180deg,var(--umber-700),var(--umber-900));color:var(--parch-100)}
+.frame.dark h2,.frame.dark h3{color:var(--parch-50)}
+.frame.dark .label{background:var(--umber-800);color:var(--brass-300)}
+.frame.dark .c{color:var(--brass-400)}
+a.frame{display:block;text-decoration:none;transition:translate .3s}
+a.frame:hover{translate:0 -3px}
+
+/* Fleuron divider */
+.fleuron{display:flex;align-items:center;gap:14px;color:var(--brass-500);margin:0 auto;max-width:520px}
+.fleuron::before,.fleuron::after{content:"";flex:1;height:1px;background:var(--line)}
+.fleuron svg{width:18px;height:18px;flex:none}
+
+/* Hero */
+.hero{padding:clamp(40px,6vw,84px) 0 clamp(36px,5vw,64px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(40px,6.2vw,68px);line-height:.98;margin:18px 0 0}
+.hero h1 em{font-style:normal;color:var(--season-ink)}
+.hero .subhead{max-width:30em;margin-top:18px}
+.listen{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:12px 22px;font:500 12px var(--body);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border:1px solid var(--brass-500);background:transparent;color:var(--umber-700);cursor:pointer}
+.btn:hover{background:var(--parch-50)}
+.btn.solid{background:var(--season);color:var(--season-fg);border-color:var(--season)}
+[data-season=white] .btn.solid{background:var(--season-ink);color:#fff;border-color:var(--season-ink)}
+.btn.solid:hover{filter:brightness(1.08)}
+.hero .art-col{max-width:430px;width:100%;justify-self:center}
+
+/* Newest episode */
+.latest .row{display:flex;gap:20px;align-items:center}
+.latest h3{margin:0 0 2px}
+.latest h3 a{text-decoration:none}
+.latest h3 a:hover{text-decoration:underline;text-decoration-color:var(--brass-400)}
+.latest p.sum{margin:14px 0 0;color:var(--soft)}
+
+/* Sections */
+.band{padding:clamp(44px,6vw,76px) 0}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.head a,.more{font:500 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--umber-600);text-decoration:underline;text-decoration-color:var(--brass-400);text-underline-offset:.35em}
+
+/* Episode rows */
+.eps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ep{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:6px 20px;align-items:start;padding:22px 0;border-bottom:1px solid var(--line)}
+.ep .num{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.05;color:var(--season-ink);padding-top:2px}
+.ep .num small{display:block;font:500 10.5px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+.ep h3{margin:0 0 4px}
+.ep h3 a{text-decoration:none}
+.ep h3 a:hover{text-decoration:underline;text-decoration-color:var(--brass-400)}
+.ep p{color:var(--soft);margin:0 0 6px;max-width:62em}
+.meta{font-size:14.5px;color:var(--soft)}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--season);color:var(--season-fg);display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 0 0 1px var(--season-edge),0 0 0 4px var(--parch-50),0 0 0 5px var(--brass-400)}
+.play:hover{filter:brightness(1.1)}
+.play svg{width:20px;height:20px}
+.play[aria-pressed=true] .i-play,.play:not([aria-pressed=true]) .i-pause{display:none}
+@media(max-width:600px){.ep{grid-template-columns:minmax(0,1fr) auto}.ep .num{grid-column:1/-1;font-size:20px}.ep .num small{display:inline;margin-left:8px}}
+
+/* Tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 24px;margin-top:8px}
+.tile h3{margin-bottom:8px}
+.tile p{color:var(--soft)}
+
+/* Members plate */
+.members .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.members p{color:color-mix(in oklab,var(--parch-100) 85%,transparent)}
+.members .btn{color:var(--parch-50);border-color:var(--brass-400)}
+.members .btn:hover{background:rgb(255 255 255/.06)}
+.members ul{margin:0;padding:0;list-style:none;columns:2;gap:24px;font-family:var(--serif);font-size:20px;color:var(--brass-300)}
+@media(max-width:760px){.members .grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Episode page: a band in the season's colour, like the art */
+.ephead{background:var(--season);color:var(--season-fg);padding:clamp(34px,5vw,60px) 0;border-bottom:1px solid var(--season-edge)}
+.ephead h1{color:inherit;font-size:clamp(34px,5vw,54px);margin-top:10px}
+.ephead .plate{color:inherit;opacity:.88}
+.ephead .row{display:flex;gap:18px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.ephead .play{background:var(--season-fg);color:var(--season);box-shadow:none}
+[data-season=white] .ephead .play{background:var(--season-ink);color:#fff}
+[data-season=white] .ephead{color:var(--season-ink)}
+.ephead a{color:inherit}
+.notes{max-width:40em;font-size:17px;line-height:1.85}
+.notes a{color:var(--umber-600);text-decoration-color:var(--brass-400);text-underline-offset:.2em}
+.notes ul{list-style:none;padding-left:1.4em}
+.notes ul>li{position:relative}
+.notes ul>li::before{content:"";position:absolute;left:-1.25em;top:.65em;width:.55em;height:.55em;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 10 6 1l4 2.5L14 1Zm0 0 4 9-4-2.5L6 19Zm0 0L1 6l2.5 4L1 14Zm0 0 9 4-2.5-4L19 6Z' fill='%238f7f40'/%3E%3C/svg%3E")}
+.notes .tags{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0}
+.notes .tags li{border:1px solid var(--brass-400);padding:3px 12px;font:500 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--umber-500)}
+.notes .tags li::before{display:none}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:15px}
+.pager a{color:var(--umber-600);text-decoration-color:var(--brass-400)}
+
+/* Search */
+.search{display:flex;gap:10px;margin:14px 0 22px;flex-wrap:wrap}
+.search input{flex:1 1 260px;font:16px var(--body);padding:12px 16px;min-height:50px;border:1px solid var(--brass-500);background:var(--parch-50);color:var(--ink)}
+.count{color:var(--soft);font-size:14.5px}
+
+/* About */
+.hosts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;margin-top:22px}
+.host{border-left:2px solid var(--season-ink);padding:4px 0 4px 18px}
+
+/* Footer */
+footer{background:linear-gradient(180deg,var(--umber-700),var(--umber-900));color:var(--parch-200);padding:0 0 52px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between;padding-top:40px}
+footer a{color:var(--parch-100);text-decoration-color:var(--brass-500)}
+footer .mark{color:var(--parch-50)}
+footer .plate{color:var(--brass-300)}
+
+/* Player bar */
+#player{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--parch-50);border-top:1px solid var(--brass-500);box-shadow:0 -10px 28px rgb(47 42 31/.14);transform:translateY(110%);transition:transform .25s}
+#player.on{transform:none}
+#player .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding-top:10px;padding-bottom:10px}
+#player .play{width:46px;height:46px;box-shadow:0 0 0 1px var(--season-edge)}
+#player .title{font-family:var(--serif);font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--umber-600)}
+#player .bar{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+#player input[type=range]{flex:1;accent-color:var(--season-ink);height:28px}
+#player .ctl{display:flex;gap:6px;align-items:center}
+#player .sm{min-width:46px;min-height:44px;border:1px solid var(--brass-400);background:transparent;color:var(--umber-700);font:500 13px var(--body);cursor:pointer}
+#player .msg{grid-column:1/-1;font-size:14px;color:var(--season-ink);margin:0}
+#player .msg:empty{display:none}
+@media(max-width:600px){#player .wrap{grid-template-columns:auto minmax(0,1fr)}#player .ctl{grid-column:1/-1;justify-content:center}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .art-col{max-width:340px;justify-self:start}}
+@media(prefers-reduced-motion:reduce){#player{transition:none}a.frame{transition:none}}
+
+/* Preview only */
+.view{display:none}.view.shown{display:block}
+.pv{background:var(--parch-200);font-size:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pv .wrap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.pv button{font:500 11px var(--body);letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;min-height:36px;border:1px solid var(--brass-500);background:var(--parch-50);color:var(--umber-700);cursor:pointer}
+.pv button[aria-pressed=true]{background:var(--umber-700);color:var(--parch-50)}

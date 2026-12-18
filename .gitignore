@@ -1,0 +1,4 @@
+_site/
+preview.html
+__pycache__/
+*.pyc
