@@ -282,6 +282,33 @@ def frame(inner, label="", cls="", tag="div", attrs=""):
     return f'<{tag} class="frame {cls}"{attrs}><div class="in">{lab}{inner}</div></{tag}>'
 
 
+
+MEMBER_SERIES = ["John", "Exodus", "Hebrews", "Ecclesiastes", "1 Corinthians"]
+
+
+def member_covers():
+    """Cover art for the members podcast, from assets/members/ (file name order)."""
+    d = os.path.join(HERE, "assets", "members")
+    if not os.path.isdir(d):
+        return []
+    return sorted(f for f in os.listdir(d) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+
+
+def members_card():
+    covers = member_covers()
+    if covers:
+        imgs = "".join(f'<li><img src="/assets/members/{e(f)}" alt="" width="180" height="180" loading="lazy"></li>' for f in covers)
+        # the row is written twice so the scroll can loop without a seam; the second copy is hidden from screen readers
+        art = (f'<div class="covers" aria-label="Members podcast series: {e(", ".join(MEMBER_SERIES))}">'
+               f'<ul class="track">{imgs}{imgs.replace("<li>", "<li aria-hidden=\"true\">")}</ul></div>')
+    else:
+        art = "<ul class=\"series\">" + "".join(f"<li>{e(x)}</li>" for x in MEMBER_SERIES) + "</ul>"
+    return frame(f"""<div class="members"><div class="copy">
+<h2>The members podcast</h2>
+<p>Go book by book through Scripture with Fr. Alex and Fr. Stephen. Members on Patreon get every series and its full archive.</p>
+<div class="listen"><a class="btn solid" href="{LINKS['members']}">Join on Patreon</a></div></div>
+{art}</div>""", label="Members")
+
 def fleuron():
     return '<div class="fleuron" aria-hidden="true"><span class="amp">&amp;</span></div>'
 
@@ -374,12 +401,7 @@ def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
 <ul class="eps">{recent}</ul>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
-{frame(f'''<div class="grid members"><div>
-<p class="plate" style="color:var(--brass-300)">For members</p>
-<h2>The members podcast</h2>
-<p>Go book by book through Scripture with Fr. Alex and Fr. Stephen. Members on Patreon get every series and its full archive.</p>
-<div class="listen"><a class="btn" href="{LINKS['members']}">Join on Patreon</a></div></div>
-<ul><li>John</li><li>Exodus</li><li>Hebrews</li><li>Ecclesiastes</li><li>1 Corinthians</li></ul></div>''', label="Members", cls="dark")}
+{members_card()}
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
 <div class="tiles">
@@ -524,6 +546,8 @@ def build_site(show, eps, out, season_setting=None, base=""):
         shutil.copy(os.path.join(HERE, "assets", f), os.path.join(out, "assets", f))
     shutil.copytree(os.path.join(HERE, "assets", "seasons", season), os.path.join(out, "assets", "seasons", season),
                     ignore=shutil.ignore_patterns("preview.png"))
+    if member_covers():
+        shutil.copytree(os.path.join(HERE, "assets", "members"), os.path.join(out, "assets", "members"))
 
     def write(path, text):
         full = os.path.join(out, path.strip("/"), "index.html") if not path.endswith(".html") else os.path.join(out, path)
