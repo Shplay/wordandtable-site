@@ -104,19 +104,22 @@
   }
 }
 
-/* Home page title card: pairs scroll in along the ampersand's line from both edges of the page,
-   change colour as they enter the season card, and meet at the ampersand. */
+/* Home page title card: pairs scroll in at an even pace along the ampersand's line from both edges
+   of the page, change colour as they enter the season card, and pass into the ampersand. */
 {
   const w = document.querySelector('[data-wheel]');
   if (w) {
     const L = [...w.querySelectorAll('.words.l li')], Rt = [...w.querySelectorAll('.words.r li')];
+    const ulL = w.querySelector('.words.l'), ulR = w.querySelector('.words.r');
     const n = L.length;
     const art = w.querySelector('.lockup'), card = w.querySelector('.titlecard > .in');
     const btn = w.querySelector('.wheel-pause');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const MOVE = 3200, REST = 3600, STEP = MOVE + REST;
-    const ease = x => 0.5 - Math.cos(Math.PI * x) / 2;
-    let W = 0, A = 0, G = 40, inL = 0, inR = 0, wl = [], wr = [], T = 0, last = 0, paused = false, hover = false, raf = 0;
+    // where the words stop short of the ampersand, as a share of the lettering's width from its centre
+    const AMP_L = 0.154, AMP_R = 0.173;
+    let W = 0, A = 0, inL = 0, inR = 0, wl = [], wr = [], P = [], total = 1, wmax = 0, speed = 40;
+    // start with the first pair a little way out, coming in
+    let T = -5000, last = 0, paused = false, hover = false, raf = 0;
 
     const fit = () => {
       w.style.removeProperty('--fs');
@@ -124,12 +127,21 @@
       if (!W) return false;
       const box = w.getBoundingClientRect(), r = card.getBoundingClientRect();
       inL = r.left - box.left; inR = r.right - box.left; const c = W / 2;
-      const room = Math.min(c - inL - A * 0.176, inR - c - A * 0.196) - 14;
+      const room = Math.min(c - inL - A * AMP_L, inR - c - A * AMP_R) - 14;
       const widest = Math.max(...L.concat(Rt).map(li => li.offsetWidth));
+      const fs0 = parseFloat(getComputedStyle(L[0]).fontSize);
+      if (widest > room) w.style.setProperty('--fs', (fs0 * room / widest).toFixed(2) + 'px');
       const fs = parseFloat(getComputedStyle(L[0]).fontSize);
-      if (widest > room) w.style.setProperty('--fs', (fs * room / widest).toFixed(2) + 'px');
-      G = parseFloat(getComputedStyle(L[0]).fontSize) * 1.6;
       wl = L.map(li => li.offsetWidth); wr = Rt.map(li => li.offsetWidth);
+      wmax = Math.max(...wl, ...wr);
+      // each pair takes the room of its longer word plus a gap, the same on both sides, so the two words meet together
+      P = []; total = 0;
+      for (let i = 0; i < n; i++) { P.push(total); total += Math.max(wl[i], wr[i]) + fs * 2.2; }
+      speed = A * 0.12;
+      const endL = c - A * AMP_L, endR = c + A * AMP_R, soft = fs * 1.2;
+      // words slip into the ampersand rather than stopping at it
+      ulL.style.webkitMaskImage = ulL.style.maskImage = `linear-gradient(90deg,#000 ${endL - soft}px,transparent ${endL}px)`;
+      ulR.style.webkitMaskImage = ulR.style.maskImage = `linear-gradient(90deg,transparent ${endR}px,#000 ${endR + soft}px)`;
       // dark season ink on the page, the card's light colour inside its border
       const cs = getComputedStyle(w);
       const ink = cs.getPropertyValue('--season-ink').trim(), fg = cs.getPropertyValue('--season-fg').trim();
@@ -140,30 +152,24 @@
     };
     // q runs from 0 at the edge of the page to 1 where a word's leading edge meets the card:
     // words fade in and grow a little as they come closer
-    const place = (li, x, o, q = 1) => {
+    const place = (li, x, q) => {
       q = Math.min(1, Math.max(0, q));
       li.style.transform = `translateX(${x.toFixed(1)}px) scale(${(0.8 + 0.2 * q).toFixed(4)})`;
       li.style.backgroundPosition = `${(-x).toFixed(1)}px 0`;
-      li.style.opacity = (o * Math.pow(q, 1.4)).toFixed(3);
+      li.style.opacity = Math.pow(q, 1.4).toFixed(3);
     };
     const draw = (frontOnly = still.matches) => {
-      const c = W / 2, endL = c - A * 0.176, endR = c + A * 0.196;
-      const f = Math.floor(T / STEP) % n, local = T % STEP;
-      const e = local < REST ? 0 : ease((local - REST) / MOVE);
-      const seen = new Set();
-      // front pair rests at the ampersand, then fades as the line moves up
-      place(L[f], endL - wl[f], Math.max(0, 1 - e * 2)); place(Rt[f], endR, Math.max(0, 1 - e * 2)); seen.add(f);
-      if (!frontOnly) {
-        let edgeL = endL - (wl[f] + G) + e * (wl[f] + G), edgeR = endR + (wr[f] + G) - e * (wr[f] + G);
-        for (let k = 1; k < n && (edgeL > 0 || edgeR < W); k++) {
-          const i = (f + k) % n;
-          if (edgeL > 0) place(L[i], edgeL - wl[i], 1, edgeL / inL); else L[i].style.opacity = 0;
-          if (edgeR < W) place(Rt[i], edgeR, 1, (W - edgeR) / (W - inR)); else Rt[i].style.opacity = 0;
-          seen.add(i);
-          edgeL -= wl[i] + G; edgeR += wr[i] + G;
-        }
+      const c = W / 2, endL = c - A * AMP_L, endR = c + A * AMP_R;
+      const s = frontOnly ? -A * 0.25 : T / 1000 * speed;
+      for (let i = 0; i < n; i++) {
+        // d: how far the pair's leading edges are from the ampersand
+        const d = ((P[i] - s + wmax) % total + total) % total - wmax;
+        const xr = endL - d, xl = endR + d;
+        const show = frontOnly ? i === 0 : (xr > 0 || xl < W);
+        if (!show) { L[i].style.opacity = Rt[i].style.opacity = 0; continue; }
+        place(L[i], xr - wl[i], xr / inL);
+        place(Rt[i], xl, (W - xl) / (W - inR));
       }
-      for (let i = 0; i < n; i++) if (!seen.has(i)) L[i].style.opacity = Rt[i].style.opacity = 0;
     };
     const tick = now => {
       if (!last) last = now;
