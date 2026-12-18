@@ -353,7 +353,7 @@ def home(show, eps, link, art, season_name):
 <div class="hero-text">
 <p class="plate">{kicker}</p>
 <h1>Liturgy, sacrament <em>&amp;</em> the great tradition</h1>
-<p class="subhead">Christian worship, and why it is vital in our world today. With Fr. Alex Wilgus and Fr. Stephen Gauthier.</p>
+<p class="subhead">With Fr. Alex Wilgus and Fr. Stephen Gauthier.</p>
 {listen_row()}
 </div>
 </div></section>

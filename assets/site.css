@@ -192,10 +192,6 @@ footer .plate{color:var(--brass-300)}
 .drum li:first-child{opacity:1}
 .drum.l li{text-align:right;padding-right:var(--gap)}
 .drum.r li{text-align:left;padding-left:var(--gap)}
-.drum::before,.drum::after{content:"";position:absolute;top:var(--mid);height:1px;background:color-mix(in oklab,var(--season-fg) 32%,transparent);z-index:1}
-.drum::before{translate:0 -.8em}.drum::after{translate:0 .8em}
-.drum.l::before,.drum.l::after{left:12%;right:0}
-.drum.r::before,.drum.r::after{left:0;right:12%}
 .wheel-pause{position:absolute;right:22px;bottom:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;background:transparent;color:var(--season-fg);border:1px solid color-mix(in oklab,var(--season-fg) 45%,transparent);opacity:.75;z-index:3}
 .wheel-pause:hover,.wheel-pause:focus-visible{opacity:1}
 .wheel-pause svg{width:14px;height:14px}
@@ -206,7 +202,6 @@ footer .plate{color:var(--brass-300)}
 .drum.both{display:none}
 .drum.both li{text-align:center}
 .drum.both i{font-style:normal;opacity:.8}
-.drum.both::before,.drum.both::after{left:6%;right:6%}
 @media(max-width:600px){
 .wheel{--art:min(48vw,200px);grid-template-columns:minmax(0,1fr);justify-items:center;height:auto;row-gap:4px}
 .wheel .drum.l,.wheel .drum.r{display:none}

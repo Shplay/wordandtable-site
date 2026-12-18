@@ -113,7 +113,7 @@
     const n = rows[0].length;
     const btn = w.querySelector('.wheel-pause');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const HOLD = 2600, MOVE = 1000;
+    const HOLD = 3800, MOVE = 1300;
     const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     let R = 120, step = 18, t = 0, at = 0, el = 0, last = 0, paused = false, hover = false, raf = 0;
 
@@ -132,14 +132,14 @@
       if (ratio < 1) w.style.setProperty('--fs', (base * ratio).toFixed(2) + 'px');
       const row = parseFloat(getComputedStyle(shown[0]).fontSize) * 1.3;
       R = shown[0].clientHeight * 0.42;
-      step = Math.max(2 * Math.atan(row / (2 * R)) * 180 / Math.PI * 1.15, 180 / n);
+      step = Math.max(2 * Math.atan(row / (2 * R)) * 180 / Math.PI * 1.6, 180 / n, 24);
     };
     const draw = () => {
       for (let i = 0; i < n; i++) {
         let p = ((i - t) % n + n) % n;
         if (p > n / 2) p -= n;
         const a = -p * step;
-        const o = Math.abs(a) < 88 ? Math.pow(Math.cos(a * Math.PI / 180), 2.4) : 0;
+        const o = Math.abs(a) < 88 ? Math.max(0, 1 - Math.abs(p) * 0.78) : 0;
         const tf = `translateZ(${-R}px) rotateX(${a}deg) translateZ(${R}px)`;
         rows.forEach(list => { list[i].style.transform = tf; list[i].style.opacity = o.toFixed(3); });
       }
