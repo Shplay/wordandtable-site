@@ -618,3 +618,7 @@ if __name__ == "__main__":
         build_preview(show, eps, a.preview, a.season)
     else:
         build_site(show, eps, a.out, a.season, a.base.rstrip("/"))
+        if not a.base.strip("/"):
+            # Safety net: pages cached from the github.io test address point at /wordandtable-site/...,
+            # so keep a working copy there too; a phone holding an old page still gets styles and links.
+            build_site(show, eps, os.path.join(a.out, "wordandtable-site"), a.season, "/wordandtable-site")
