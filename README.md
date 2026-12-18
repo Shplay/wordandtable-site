@@ -23,7 +23,7 @@ rebuilds within a few minutes. To change which colour goes with which season, ed
 
 ## The turning pairs on the home page
 
-The pairs that turn above WORD and below TABLE on the art (Reformed & Catholic, Scripture & Tradition and so on) live in `antinomies.txt`, one pair per line, written `First & Second`. Edit that file on GitHub to add, remove or reorder pairs; the next build picks them up. Visitors who ask their device for less motion see the pairs standing still, and anyone can pause them with the small button in the card's corner.
+The pairs that turn beside the Word & Table art (Reformed & Catholic, Scripture & Tradition and so on) live in `antinomies.txt`, one pair per line, written `First & Second`. Edit that file on GitHub to add, remove or reorder pairs; the next build picks them up. On a phone the pairs turn as whole lines under the art. Visitors who ask their device for less motion see the pairs standing still, and anyone can pause them with the small button in the card's corner.
 
 ## Going live (GitHub Pages, free)
 1. Put these files in a GitHub repository (branch `main`).
