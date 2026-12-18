@@ -104,60 +104,66 @@
   }
 }
 
-/* Home page title card: pairs come in from the edges of the page and meet at the ampersand,
-   changing colour as they cross onto the season card. */
+/* Home page title card: pairs scroll in along the ampersand's line from both edges of the page,
+   change colour as they enter the season card, and meet at the ampersand. */
 {
   const w = document.querySelector('[data-wheel]');
   if (w) {
     const L = [...w.querySelectorAll('.words.l li')], Rt = [...w.querySelectorAll('.words.r li')];
     const n = L.length;
-    const art = w.querySelector('.lockup');
+    const art = w.querySelector('.lockup'), card = w.querySelector('.titlecard > .in');
     const btn = w.querySelector('.wheel-pause');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const D = 3400, TRAVEL = 2 * D, HOLD = 0.45 * D, EXIT = 0.3 * D, CYCLE = Math.max(n, 4) * D;
-    let W = 0, A = 0, row = 40, wl = [], wr = [], T = 0, last = 0, paused = false, hover = false, raf = 0;
+    const MOVE = 3200, REST = 3600, STEP = MOVE + REST;
+    const ease = x => 0.5 - Math.cos(Math.PI * x) / 2;
+    let W = 0, A = 0, G = 40, inL = 0, inR = 0, wl = [], wr = [], T = 0, last = 0, paused = false, hover = false, raf = 0;
 
-    const lane = i => (i % 2 ? 1 : -1) * (1.3 + (i % 3) * 0.55);
     const fit = () => {
       w.style.removeProperty('--fs');
       W = w.clientWidth; A = art.offsetWidth;
       if (!W) return false;
-      const room = W / 2 - A * 0.196 - 6;
+      const box = w.getBoundingClientRect(), r = card.getBoundingClientRect();
+      inL = r.left - box.left; inR = r.right - box.left; const c = W / 2;
+      const room = Math.min(c - inL - A * 0.176, inR - c - A * 0.196) - 14;
       const widest = Math.max(...L.concat(Rt).map(li => li.offsetWidth));
       const fs = parseFloat(getComputedStyle(L[0]).fontSize);
       if (widest > room) w.style.setProperty('--fs', (fs * room / widest).toFixed(2) + 'px');
-      row = parseFloat(getComputedStyle(L[0]).fontSize) * 1.3;
+      G = parseFloat(getComputedStyle(L[0]).fontSize) * 1.6;
       wl = L.map(li => li.offsetWidth); wr = Rt.map(li => li.offsetWidth);
-      // colour wash: ink on the page, the card's light lettering colour on the card
+      // dark season ink on the page, the card's light colour inside its border
       const cs = getComputedStyle(w);
       const ink = cs.getPropertyValue('--season-ink').trim(), fg = cs.getPropertyValue('--season-fg').trim();
-      const f = w.querySelector('.field').offsetWidth / 2, c = W / 2, inA = f * 0.62, outA = f * 0.85;
-      const wash = `linear-gradient(90deg,${ink} 0,${ink} ${c - outA}px,${fg} ${c - inA}px,${fg} ${c + inA}px,${ink} ${c + outA}px,${ink} ${W}px)`;
+      const wash = `linear-gradient(90deg,${ink} 0,${ink} ${inL - 2}px,${fg} ${inL + 2}px,${fg} ${inR - 2}px,${ink} ${inR + 2}px,${ink} ${W}px)`;
       L.concat(Rt).forEach(li => { li.style.backgroundImage = wash; li.style.backgroundSize = `${W}px 100%`; });
       w.classList.add('live');
       return true;
     };
-    const place = (li, x, y, o) => {
-      li.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    // q runs from 0 at the edge of the page to 1 where a word's leading edge meets the card:
+    // words fade in and grow a little as they come closer
+    const place = (li, x, o, q = 1) => {
+      q = Math.min(1, Math.max(0, q));
+      li.style.transform = `translateX(${x.toFixed(1)}px) scale(${(0.8 + 0.2 * q).toFixed(4)})`;
       li.style.backgroundPosition = `${(-x).toFixed(1)}px 0`;
-      li.style.opacity = o.toFixed(3);
+      li.style.opacity = (o * Math.pow(q, 1.4)).toFixed(3);
     };
-    const draw = (heldOnly = still.matches) => {
+    const draw = (frontOnly = still.matches) => {
       const c = W / 2, endL = c - A * 0.176, endR = c + A * 0.196;
-      for (let i = 0; i < n; i++) {
-        const ph = ((T - i * D) % CYCLE + CYCLE) % CYCLE;
-        let xl, xr, y, o;
-        if (ph < TRAVEL && !heldOnly) {
-          const s = ph / TRAVEL, e = Math.pow(s, 1.15);
-          xl = (endL - wl[i]) * e; xr = (W - wr[i]) + (endR - (W - wr[i])) * e;
-          y = lane(i) * row * (1 - e); o = Math.min(1, s / 0.18);
-        } else if (ph < TRAVEL) { L[i].style.opacity = Rt[i].style.opacity = '0'; continue;
-        } else if (ph < TRAVEL + HOLD + EXIT && !(heldOnly && ph >= TRAVEL + HOLD)) {
-          const u = Math.max(0, (ph - TRAVEL - HOLD) / EXIT);
-          xl = endL - wl[i]; xr = endR; y = -u * row * 0.6; o = 1 - u;
-        } else { L[i].style.opacity = Rt[i].style.opacity = '0'; continue; }
-        place(L[i], xl, y, o); place(Rt[i], xr, y, o);
+      const f = Math.floor(T / STEP) % n, local = T % STEP;
+      const e = local < REST ? 0 : ease((local - REST) / MOVE);
+      const seen = new Set();
+      // front pair rests at the ampersand, then fades as the line moves up
+      place(L[f], endL - wl[f], Math.max(0, 1 - e * 2)); place(Rt[f], endR, Math.max(0, 1 - e * 2)); seen.add(f);
+      if (!frontOnly) {
+        let edgeL = endL - (wl[f] + G) + e * (wl[f] + G), edgeR = endR + (wr[f] + G) - e * (wr[f] + G);
+        for (let k = 1; k < n && (edgeL > 0 || edgeR < W); k++) {
+          const i = (f + k) % n;
+          if (edgeL > 0) place(L[i], edgeL - wl[i], 1, edgeL / inL); else L[i].style.opacity = 0;
+          if (edgeR < W) place(Rt[i], edgeR, 1, (W - edgeR) / (W - inR)); else Rt[i].style.opacity = 0;
+          seen.add(i);
+          edgeL -= wl[i] + G; edgeR += wr[i] + G;
+        }
       }
+      for (let i = 0; i < n; i++) if (!seen.has(i)) L[i].style.opacity = Rt[i].style.opacity = 0;
     };
     const tick = now => {
       if (!last) last = now;
@@ -167,7 +173,7 @@
     };
     const run = () => {
       cancelAnimationFrame(raf);
-      if (still.matches) { btn.hidden = true; T = TRAVEL + 1; draw(true); return; }
+      if (still.matches) { btn.hidden = true; draw(true); return; }
       btn.hidden = false; last = 0; raf = requestAnimationFrame(tick);
     };
     btn.addEventListener('click', () => {
@@ -182,7 +188,6 @@
     new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'] });
     document.fonts?.ready.then(redo);
     still.addEventListener?.('change', run);
-    T = TRAVEL + 1;
     redo(); run();
   }
 }

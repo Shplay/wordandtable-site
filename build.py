@@ -324,14 +324,14 @@ PAUSE_ICONS = ('<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><pat
                '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>')
 
 
-def wheel_card(mark):
+def wheel_card(mark, season_name=""):
     pairs = read_antinomies()
     left = "".join(f"<li>{e(x)}</li>" for x, _ in pairs)
     right = "".join(f"<li>{e(y)}</li>" for _, y in pairs)
     spoken = "; ".join(f"{e(x)} and {e(y)}" for x, y in pairs)
     inner = (f'<div class="wheel" data-wheel>'
-             f'<div class="field" aria-hidden="true"></div>'
-             f'<div class="lockup" aria-hidden="true" style="--mark:url({mark})"></div>'
+             + frame(f'<div class="lockup" aria-hidden="true" style="--mark:url({mark})"></div>',
+                     label=e(season_name) if season_name else "", cls="art titlecard") +
              f'<ul class="words l" aria-hidden="true">{left}</ul>'
              f'<ul class="words r" aria-hidden="true">{right}</ul>'
              f'<button class="wheel-pause" type="button" aria-pressed="false" aria-label="Pause the moving words" hidden>{PAUSE_ICONS}</button>'
@@ -348,7 +348,7 @@ def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
 <div class="meta">{('Episode ' + e(latest['num'])) if latest['num'] else 'Bonus episode'} · {e(latest['date'])} · {e(latest['len'])}</div></div></div>
 <p class="sum">{e(latest['summary'])}</p>""", label="Newest episode", cls="latest")
     return f"""<section class="hero hero-wheel"><div class="wrap">
-{wheel_card(mark)}
+{wheel_card(mark, season_name)}
 <div class="hero-text">
 <p class="plate">{kicker}</p>
 <h1>Liturgy, sacrament <em>&amp;</em> the great tradition</h1>
