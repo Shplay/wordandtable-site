@@ -481,7 +481,7 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
 </head><body{' data-preview="1"' if preview else ''}>
 <header class="top"><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r5"></span><span class="r3"></span><span class="r4"></span></div>
 <div class="wrap">
-<a class="mark" href="{link('home')}"><img class="season-art" src="{art}" alt="" width="44" height="44">Word &amp; Table</a>
+<a class="mark" href="{link('home')}"><img class="season-art" src="{art}{"" if art.startswith("data:") else "?v=" + asset_version()}" alt="" width="44" height="44">Word &amp; Table</a>
 <nav class="main" aria-label="Main">{links}</nav>
 </div></header>
 {preview['bar'] if preview else ''}
