@@ -22,8 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 build.py --out _site
-      - uses: actions/configure-pages@v5
+      # base_path is the sub-folder on the github.io address, and empty once the custom domain is set
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: python3 build.py --out _site --base "${{ steps.pages.outputs.base_path }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

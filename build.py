@@ -499,7 +499,7 @@ def player_json(eps):
 
 # ---------- writing ----------
 
-def build_site(show, eps, out, season_setting=None):
+def build_site(show, eps, out, season_setting=None, base=""):
     season, season_name = pick_season(season_setting)
     art = f"/assets/seasons/{season}/wordmark.png"
 
@@ -517,6 +517,9 @@ def build_site(show, eps, out, season_setting=None):
     def write(path, text):
         full = os.path.join(out, path.strip("/"), "index.html") if not path.endswith(".html") else os.path.join(out, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
+        if base:
+            # served from a sub-folder (the github.io address before the domain is connected): prefix site paths
+            text = re.sub(r'((?:href|src)=")/(?!/)', r'\1' + base + '/', text).replace("url(/assets/", f"url({base}/assets/")
         with open(full, "w", encoding="utf-8") as f:
             f.write(text)
 
@@ -591,6 +594,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="_site")
     ap.add_argument("--preview")
     ap.add_argument("--season", help="purple, green, gold, red or auto (default: what season.txt says)")
+    ap.add_argument("--base", default="", help="path the site is served under, e.g. /wordandtable-site; empty on its own domain")
     a = ap.parse_args()
     show, eps = read_feed(a.feed)
     if not eps:
@@ -598,4 +602,4 @@ if __name__ == "__main__":
     if a.preview:
         build_preview(show, eps, a.preview, a.season)
     else:
-        build_site(show, eps, a.out, a.season)
+        build_site(show, eps, a.out, a.season, a.base.rstrip("/"))
