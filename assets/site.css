@@ -137,7 +137,8 @@ a.frame:hover{translate:0 -3px}
 @media(max-width:760px){.members .grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Episode page: a band in the season's colour, like the art */
-.ephead{background:var(--season);color:var(--season-fg);padding:clamp(34px,5vw,60px) 0;border-bottom:1px solid var(--season-edge)}
+.ephead{padding:clamp(24px,4vw,48px) 0 0}
+.ephead .frame.art>.in{padding:clamp(26px,4vw,44px);color:var(--season-fg)}
 .ephead h1{color:inherit;font-size:clamp(34px,5vw,54px);margin-top:10px}
 .ephead .plate{color:inherit;opacity:.88}
 .ephead .row{display:flex;gap:18px;align-items:center;margin-top:20px;flex-wrap:wrap}

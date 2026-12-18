@@ -409,10 +409,10 @@ def episode_page(ep, prev, nxt, link):
         pager = '<nav class="pager">' + (
             f'<a href="{link("ep", nxt["slug"])}">Newer: {e(nxt["title"])}</a>' if nxt else "<span></span>") + (
             f'<a href="{link("ep", prev["slug"])}">Older: {e(prev["title"])}</a>' if prev else "") + "</nav>"
+    head = (f'<p class="plate">{num} · {e(ep["date"])} · {e(ep["len"])}</p>\n<h1>{e(ep["title"])}</h1>\n'
+            f'<div class="row">{play_btn(ep)}<span>Listen now, or <a href="{e(ep["audio"])}">download the MP3</a></span></div>')
     return f"""<section class="ephead"><div class="wrap">
-<p class="plate">{num} · {e(ep['date'])} · {e(ep['len'])}</p>
-<h1>{e(ep['title'])}</h1>
-<div class="row">{play_btn(ep)}<span>Listen now, or <a href="{e(ep['audio'])}">download the MP3</a></span></div>
+{frame(head, cls="art")}
 </div></section>
 <section class="band"><div class="wrap"><div class="notes">
 {ep['notes']}
