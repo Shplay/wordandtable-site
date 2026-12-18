@@ -294,6 +294,14 @@ def member_covers():
     return sorted(f for f in os.listdir(d) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
 
 
+def patreon_logo():
+    """Patreon's logo file, if one has been added to assets/brand/ (patreon.svg or patreon.png)."""
+    for f in ("patreon.svg", "patreon.png"):
+        if os.path.exists(os.path.join(HERE, "assets", "brand", f)):
+            return f
+    return ""
+
+
 def members_card():
     covers = member_covers()
     if covers:
@@ -303,11 +311,13 @@ def members_card():
                f'<ul class="track">{imgs}{imgs.replace("<li>", "<li aria-hidden=\"true\">")}</ul></div>')
     else:
         art = "<ul class=\"series\">" + "".join(f"<li>{e(x)}</li>" for x in MEMBER_SERIES) + "</ul>"
+    logo = patreon_logo()
+    mark = f'<img class="patreon-logo" src="/assets/brand/{e(logo)}" alt="Patreon" height="28">' if logo else ""
     return frame(f"""<div class="members"><div class="copy">
-<h2>The members podcast</h2>
+{mark}<h2>The members podcast</h2>
 <p>Go book by book through Scripture with Fr. Alex and Fr. Stephen. Members on Patreon get every series and its full archive.</p>
 <div class="listen"><a class="btn solid" href="{LINKS['members']}">Join on Patreon</a></div></div>
-{art}</div>""", label="Members")
+{art}</div>""", label="Members", cls="patreon")
 
 def fleuron():
     return '<div class="fleuron" aria-hidden="true"><span class="amp">&amp;</span></div>'
@@ -548,6 +558,8 @@ def build_site(show, eps, out, season_setting=None, base=""):
                     ignore=shutil.ignore_patterns("preview.png"))
     if member_covers():
         shutil.copytree(os.path.join(HERE, "assets", "members"), os.path.join(out, "assets", "members"))
+    if patreon_logo():
+        shutil.copytree(os.path.join(HERE, "assets", "brand"), os.path.join(out, "assets", "brand"))
 
     def write(path, text):
         full = os.path.join(out, path.strip("/"), "index.html") if not path.endswith(".html") else os.path.join(out, path)
