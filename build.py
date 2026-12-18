@@ -324,7 +324,7 @@ PAUSE_ICONS = ('<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><pat
                '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>')
 
 
-def wheel_card(art, season_name):
+def wheel_card(mark):
     pairs = read_antinomies()
     left = "".join(f"<li><span>{e(a)}</span></li>" for a, _ in pairs)
     right = "".join(f"<li><span>{e(b)}</span></li>" for _, b in pairs)
@@ -332,8 +332,7 @@ def wheel_card(art, season_name):
     spoken = "; ".join(f"{e(a)} and {e(b)}" for a, b in pairs)
     inner = (f'<div class="wheel" data-wheel>'
              f'<ul class="drum l" aria-hidden="true">{left}</ul>'
-             + frame(f'<img class="wheel-art" src="{art}" alt="Word &amp; Table" width="900" height="900">',
-                     label=e(season_name) if season_name else "", cls="art") +
+             f'<div class="lockup" aria-hidden="true" style="--mark:url({mark})"></div>'
              f'<ul class="drum r" aria-hidden="true">{right}</ul>'
              f'<ul class="drum both" aria-hidden="true">{both}</ul>'
              f'<button class="wheel-pause" type="button" aria-pressed="false" aria-label="Pause the turning words" hidden>{PAUSE_ICONS}</button>'
@@ -341,7 +340,7 @@ def wheel_card(art, season_name):
     return f'<div class="wheelcard">{inner}</div>'
 
 
-def home(show, eps, link, art, season_name):
+def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
     latest = eps[0]
     recent = "".join(ep_row(x, link) for x in eps[1:7])
     kicker = "A weekly podcast" + (f" · {e(season_name)}" if season_name else "")
@@ -350,7 +349,7 @@ def home(show, eps, link, art, season_name):
 <div class="meta">{('Episode ' + e(latest['num'])) if latest['num'] else 'Bonus episode'} · {e(latest['date'])} · {e(latest['len'])}</div></div></div>
 <p class="sum">{e(latest['summary'])}</p>""", label="Newest episode", cls="latest")
     return f"""<section class="hero hero-wheel"><div class="wrap">
-{wheel_card(art, season_name)}
+{wheel_card(mark)}
 <div class="hero-text">
 <p class="plate">{kicker}</p>
 <h1>Liturgy, sacrament <em>&amp;</em> the great tradition</h1>
@@ -511,7 +510,7 @@ def build_site(show, eps, out, season_setting=None):
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "assets"))
-    for f in ("site.css", "player.js"):
+    for f in ("site.css", "player.js", "wordmark-mask.png"):
         shutil.copy(os.path.join(HERE, "assets", f), os.path.join(out, "assets", f))
     shutil.copytree(os.path.join(HERE, "assets", "seasons", season), os.path.join(out, "assets", "seasons", season),
                     ignore=shutil.ignore_patterns("preview.png"))
@@ -560,6 +559,8 @@ def build_preview(show, eps, path, season_setting=None):
     for c in SEASON_COLOURS:
         with open(os.path.join(HERE, "assets", "seasons", c, "preview.png"), "rb") as f:
             arts[c] = "data:image/png;base64," + base64.b64encode(f.read()).decode()
+    with open(os.path.join(HERE, "assets", "wordmark-mask.png"), "rb") as f:
+        mark = "data:image/png;base64," + base64.b64encode(f.read()).decode()
     names = {"purple": "Purple", "green": "Green", "red": "Red", "gold": "Gold"}
     buttons = "".join(f'<button type="button" data-season-pick="{c}" aria-pressed="{str(c == season).lower()}">{names[c]}</button>'
                       for c in ("purple", "gold", "green", "red"))
@@ -571,7 +572,7 @@ def build_preview(show, eps, path, season_setting=None):
               "document.querySelectorAll('img.season-art,.frame.art img').forEach(i=>i.src=ART[c]);"
               "document.querySelectorAll('[data-season-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));"
               "document.querySelectorAll('.art-col .label,.wheelcard .label').forEach(l=>l.hidden=true);});")
-    views = [f'<div class="view" id="v-home" data-nav="">{home(show, eps, link, arts[season], season_name)}</div>',
+    views = [f'<div class="view" id="v-home" data-nav="">{home(show, eps, link, arts[season], season_name, mark)}</div>',
              f'<div class="view" id="v-episodes" data-nav="episodes">{episodes_page(eps, link)}</div>',
              f'<div class="view" id="v-about" data-nav="about">{about_page(show, link)}</div>']
     for i, ep in enumerate(eps):

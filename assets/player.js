@@ -139,7 +139,7 @@
         let p = ((i - t) % n + n) % n;
         if (p > n / 2) p -= n;
         const a = -p * step;
-        const o = Math.abs(a) < 88 ? Math.max(0, 1 - Math.abs(p) * 0.78) : 0;
+        const o = Math.abs(a) < 88 ? Math.max(0, 1 - Math.abs(p) * 1.6) : 0;
         const tf = `translateZ(${-R}px) rotateX(${a}deg) translateZ(${R}px)`;
         rows.forEach(list => { list[i].style.transform = tf; list[i].style.opacity = o.toFixed(3); });
       }
