@@ -93,7 +93,9 @@ a.frame:hover{translate:0 -3px}
 .hero .art-col{max-width:430px;width:100%;justify-self:center}
 
 /* Newest episode */
-.latest .row{display:flex;gap:20px;align-items:center}
+.latest .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 26px;align-items:center;margin-top:6px}
+.latest .row .play{margin:5px}
+@media(max-width:520px){.latest .row{grid-template-columns:minmax(0,1fr)}.latest .row .play{order:2}}
 .latest h3{margin:0 0 2px}
 .latest h3 a{text-decoration:none}
 .latest h3 a:hover{text-decoration:underline;text-decoration-color:var(--brass-400)}

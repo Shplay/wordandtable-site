@@ -310,7 +310,7 @@ def home(show, eps, link, art, season_name):
     latest_card = frame(f"""<div class="row">{play_btn(latest)}
 <div><h3><a href="{link('ep', latest['slug'])}">{e(latest['title'])}</a></h3>
 <div class="meta">{('Episode ' + e(latest['num'])) if latest['num'] else 'Bonus episode'} · {e(latest['date'])} · {e(latest['len'])}</div></div></div>
-<p class="sum">{e(latest['summary'])}</p>""", label="Newest episode")
+<p class="sum">{e(latest['summary'])}</p>""", label="Newest episode", cls="latest")
     return f"""<section class="hero"><div class="wrap">
 <div>
 <p class="plate">{kicker}</p>
