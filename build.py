@@ -332,12 +332,13 @@ def wheel_card(art, season_name):
     spoken = "; ".join(f"{e(a)} and {e(b)}" for a, b in pairs)
     inner = (f'<div class="wheel" data-wheel>'
              f'<ul class="drum l" aria-hidden="true">{left}</ul>'
-             f'<img class="wheel-art" src="{art}" alt="Word &amp; Table" width="900" height="900">'
+             + frame(f'<img class="wheel-art" src="{art}" alt="Word &amp; Table" width="900" height="900">',
+                     label=e(season_name) if season_name else "", cls="art") +
              f'<ul class="drum r" aria-hidden="true">{right}</ul>'
              f'<ul class="drum both" aria-hidden="true">{both}</ul>'
              f'<button class="wheel-pause" type="button" aria-pressed="false" aria-label="Pause the turning words" hidden>{PAUSE_ICONS}</button>'
              f'</div><p class="sr">Word &amp; Table, between {spoken}.</p>')
-    return frame(inner, label=e(season_name) if season_name else "", cls="art wheelcard")
+    return f'<div class="wheelcard">{inner}</div>'
 
 
 def home(show, eps, link, art, season_name):
