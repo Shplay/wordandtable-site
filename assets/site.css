@@ -213,3 +213,6 @@ footer .plate{color:var(--brass-300)}
 .pv .wrap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .pv button{font:500 11px var(--body);letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;min-height:36px;border:1px solid var(--brass-500);background:var(--parch-50);color:var(--umber-700);cursor:pointer}
 .pv button[aria-pressed=true]{background:var(--umber-700);color:var(--parch-50)}
+
+/* Episode titles carry the season's colour so they stand out */
+.ep h3 a,.latest h3 a,.ephead h1{color:var(--season-ink)}
