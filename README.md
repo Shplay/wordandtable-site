@@ -7,17 +7,18 @@ Simplecast is all it takes; the site picks it up on its next daily build.
 - `build.py` reads the feed and writes the site into `_site/` (home, all episodes with
   search, one page per episode, about, 404). Standard-library Python only.
 - `assets/site.css`, `assets/player.js` are the look (after PaulBase) and the audio player.
-- `assets/seasons/<colour>/` holds each season's wordmark art: purple, green, gold, red, white.
+- `assets/seasons/<colour>/` holds each season's wordmark art: purple, gold, green, red. (The red-on-white art is out of the rotation.)
 - `.github/workflows/build.yml` rebuilds and publishes every day on GitHub Pages.
 - `python3 build.py --feed sample/feed-sample.xml --preview preview.html` makes the one-file preview.
 
 ## Changing the season
 `season.txt` holds one word. `auto` (the default) picks the art from the church calendar
-each morning: Advent and Lent purple, Christmas and the Epiphany white, the seasons after
-Epiphany and Pentecost green, Holy Week and Pentecost red, Eastertide gold. To fix a colour
-by hand, write `purple`, `green`, `gold`, `red` or `white` instead and commit; the site
+each morning: Advent and Lent purple; Christmas, Easter and the calendar's white feasts gold;
+the seasons after Epiphany and Pentecost green; Holy Week, Pentecost and the red feasts
+(apostles, martyrs, Holy Cross) red. To fix a colour by hand, write `purple`, `green`,
+`gold` or `red` instead and commit; the site
 rebuilds within a few minutes. To change which colour goes with which season, edit
-`season_for()` in `build.py`. To replace a season's art, replace the files in its folder
+`season_for()` or the `FEASTS` list in `build.py`. To replace a season's art, replace the files in its folder
 (same names and sizes: wordmark.png 900px, icon-180.png, favicon-64.png, original-1600.png).
 
 ## Going live (GitHub Pages, free)

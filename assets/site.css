@@ -1,6 +1,6 @@
 /* Word & Table site styles.
    The look follows PaulBase (parchment, brass rules, Cormorant capitals, Rubik text), without its moving wheels.
-   The season colour comes from the season's wordmark art: <html data-season="purple"> and so on.
+   The season colour comes from the season's wordmark art: <html data-season="purple"> and so on (purple, gold, green, red).
    To change a season's colours, edit its line under "Seasons"; its art lives in assets/seasons/<colour>/. */
 :root{
   color-scheme:light;
@@ -20,7 +20,6 @@
 [data-season=green]{--season:#115442;--season-fg:#E7EEEC;--season-ink:#115442}
 [data-season=gold]{--season:#987D5B;--season-fg:#F4F2EE;--season-ink:#6B5638}
 [data-season=red]{--season:#E53023;--season-fg:#FCEAE9;--season-ink:#B3241A}
-[data-season=white]{--season:#FFFFFF;--season-fg:#FF1A1A;--season-ink:#C2141A;--season-edge:var(--brass-400)}
 
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px;background:var(--parch-100)}
@@ -47,7 +46,7 @@ p{margin:0 0 1em}
 /* Liturgical ribbon with all five season colours */
 .ribbon{display:flex;height:4px}
 .ribbon span{flex:1}
-.ribbon .r1{background:#4A1466}.ribbon .r2{background:#fff;box-shadow:inset 0 0 0 1px var(--brass-400)}.ribbon .r3{background:#115442}.ribbon .r4{background:#E53023}.ribbon .r5{background:#987D5B}
+.ribbon .r1{background:#4A1466}.ribbon .r3{background:#115442}.ribbon .r4{background:#E53023}.ribbon .r5{background:#987D5B}
 
 /* Header */
 header.top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--parch-50) 90%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
@@ -67,7 +66,6 @@ nav.main a[aria-current]{color:var(--umber-900);border-color:var(--season-ink)}
 .frame .tl{top:6px;left:6px}.frame .tr{top:6px;right:6px;rotate:90deg}.frame .br{bottom:6px;right:6px;rotate:180deg}.frame .bl{bottom:6px;left:6px;rotate:270deg}
 .frame.art>.in{padding:14px;background:var(--season);outline-color:color-mix(in oklab,var(--season-fg) 40%,transparent)}
 .frame.art .c{color:color-mix(in oklab,var(--season-fg) 75%,var(--brass-400))}
-[data-season=white] .frame.art .c{color:var(--brass-600)}
 .frame.art img{display:block;width:100%;height:auto;aspect-ratio:1}
 .frame.dark>.in{background:radial-gradient(ellipse at 30% 0%,rgb(174 157 88/.14),transparent 60%),linear-gradient(180deg,var(--umber-700),var(--umber-900));color:var(--parch-100)}
 .frame.dark h2,.frame.dark h3{color:var(--parch-50)}
@@ -91,7 +89,6 @@ a.frame:hover{translate:0 -3px}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:12px 22px;font:500 12px var(--body);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border:1px solid var(--brass-500);background:transparent;color:var(--umber-700);cursor:pointer}
 .btn:hover{background:var(--parch-50)}
 .btn.solid{background:var(--season);color:var(--season-fg);border-color:var(--season)}
-[data-season=white] .btn.solid{background:var(--season-ink);color:#fff;border-color:var(--season-ink)}
 .btn.solid:hover{filter:brightness(1.08)}
 .hero .art-col{max-width:430px;width:100%;justify-self:center}
 
@@ -142,8 +139,6 @@ a.frame:hover{translate:0 -3px}
 .ephead .plate{color:inherit;opacity:.88}
 .ephead .row{display:flex;gap:18px;align-items:center;margin-top:20px;flex-wrap:wrap}
 .ephead .play{background:var(--season-fg);color:var(--season);box-shadow:none}
-[data-season=white] .ephead .play{background:var(--season-ink);color:#fff}
-[data-season=white] .ephead{color:var(--season-ink)}
 .ephead a{color:inherit}
 .notes{max-width:40em;font-size:17px;line-height:1.85}
 .notes a{color:var(--umber-600);text-decoration-color:var(--brass-400);text-underline-offset:.2em}

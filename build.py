@@ -143,10 +143,11 @@ def read_feed(src):
 
 
 # ---------- the liturgical season ----------
-# season.txt holds one word: auto, purple, green, gold, red or white.
-# "auto" picks the colour from the church calendar on the day the site is built (it rebuilds every morning).
+# season.txt holds one word: auto, purple, green, gold or red.
+# "auto" picks the art from the church calendar on the day the site is built (it rebuilds every morning).
+# Days the calendar marks white use the gold art.
 
-SEASON_COLOURS = ("purple", "green", "gold", "red", "white")
+SEASON_COLOURS = ("purple", "green", "gold", "red")
 
 
 def easter(year):
@@ -169,30 +170,73 @@ def advent_sunday(year):
     return xmas - dt.timedelta(days=back + 21)
 
 
+# Fixed feast days: (month, day): (colour, name). "gold" stands for the calendar's white.
+FEASTS = {
+    (1, 1): ("gold", "The Holy Name"), (1, 6): ("gold", "The Epiphany"),
+    (1, 18): ("gold", "The Confession of St. Peter"), (1, 25): ("gold", "The Conversion of St. Paul"),
+    (2, 2): ("gold", "The Presentation"), (2, 24): ("red", "St. Matthias"),
+    (3, 19): ("gold", "St. Joseph"), (3, 25): ("gold", "The Annunciation"),
+    (4, 25): ("red", "St. Mark"), (5, 1): ("red", "St. Philip and St. James"),
+    (5, 31): ("gold", "The Visitation"), (6, 11): ("red", "St. Barnabas"),
+    (6, 24): ("gold", "The Nativity of St. John the Baptist"), (6, 29): ("red", "St. Peter and St. Paul"),
+    (7, 22): ("gold", "St. Mary Magdalene"), (7, 25): ("red", "St. James"),
+    (8, 6): ("gold", "The Transfiguration"), (8, 15): ("gold", "St. Mary the Virgin"),
+    (8, 24): ("red", "St. Bartholomew"), (9, 14): ("red", "Holy Cross Day"),
+    (9, 21): ("red", "St. Matthew"), (9, 29): ("gold", "St. Michael and All Angels"),
+    (10, 18): ("red", "St. Luke"), (10, 23): ("red", "St. James of Jerusalem"),
+    (10, 28): ("red", "St. Simon and St. Jude"), (11, 1): ("gold", "All Saints' Day"),
+    (11, 30): ("red", "St. Andrew"), (12, 21): ("red", "St. Thomas"),
+    (12, 26): ("red", "St. Stephen"), (12, 27): ("gold", "St. John"), (12, 28): ("red", "The Holy Innocents"),
+}
+
+
 def season_for(day):
-    """(colour, name) for a date. Edit this table to change which art shows when."""
+    """(colour, name) for a date. Edit this function or FEASTS to change which art shows when."""
     y = day.year
     ea = easter(y)
     ash, palm = ea - dt.timedelta(days=46), ea - dt.timedelta(days=7)
     pent, trin = ea + dt.timedelta(days=49), ea + dt.timedelta(days=56)
     adv = advent_sunday(y)
+    sunday = day.isoweekday() == 7
+
+    # The season
     if day >= dt.date(y, 12, 25) or day <= dt.date(y, 1, 5):
-        return "white", "Christmas"
-    if day >= adv:
-        return "purple", "Advent"
-    if day == dt.date(y, 1, 6):
-        return "white", "The Epiphany"
-    if day < ash:
-        return "green", "Season after Epiphany"
-    if day < palm:
-        return "purple", "Lent"
-    if day < ea:
-        return "red", "Holy Week"
-    if day < pent:
-        return "gold", "Eastertide"
-    if day < trin:
-        return "red", "Pentecost"
-    return "green", "Season after Pentecost"
+        season = ("gold", "Christmas")
+    elif day >= adv:
+        season = ("purple", "Advent")
+    elif day < ash:
+        season = ("green", "Season after Epiphany")
+    elif day < palm:
+        season = ("purple", "Lent")
+    elif day < ea:
+        return ("red", "Holy Week")                      # nothing replaces Holy Week
+    elif day < ea + dt.timedelta(days=7):
+        return ("gold", "Easter")                        # nor Easter Week
+    elif day < pent:
+        season = ("gold", "Eastertide")
+    elif day == pent:
+        return ("red", "The Day of Pentecost")
+    elif day == trin:
+        return ("gold", "Trinity Sunday")
+    else:
+        season = ("green", "Season after Pentecost")
+
+    # Movable feasts
+    if day == ea + dt.timedelta(days=39):
+        return ("gold", "Ascension Day")
+    if day == ash - dt.timedelta(days=3):
+        return ("gold", "The Transfiguration")            # Last Sunday after the Epiphany
+    if day == adv - dt.timedelta(days=7):
+        return ("gold", "Christ the King")
+    epiphany = dt.date(y, 1, 6)
+    if sunday and epiphany < day <= epiphany + dt.timedelta(days=7):
+        return ("gold", "The Baptism of Our Lord")
+
+    # Fixed feasts, except on Sundays of Advent, Lent and Eastertide, which come first
+    feast = FEASTS.get((day.month, day.day))
+    if feast and not (sunday and season[0] in ("purple",) or sunday and season[1] == "Eastertide"):
+        return feast
+    return season
 
 
 def pick_season(override=None):
@@ -262,7 +306,7 @@ def listen_row():
 def home(show, eps, link, art, season_name):
     latest = eps[0]
     recent = "".join(ep_row(x, link) for x in eps[1:7])
-    kicker = "A weekly podcast" + (f" · {e(season_name)} {dt.datetime.now(TZ).year}" if season_name else "")
+    kicker = "A weekly podcast" + (f" · {e(season_name)}" if season_name else "")
     latest_card = frame(f"""<div class="row">{play_btn(latest)}
 <div><h3><a href="{link('ep', latest['slug'])}">{e(latest['title'])}</a></h3>
 <div class="meta">{('Episode ' + e(latest['num'])) if latest['num'] else 'Bonus episode'} · {e(latest['date'])} · {e(latest['len'])}</div></div></div>
@@ -368,7 +412,7 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
                  f'<link rel="apple-touch-icon" href="/assets/seasons/{season}/icon-180.png">'
                  f'<meta property="og:image" content="https://{DOMAIN}/assets/seasons/{season}/original-1600.png">')
     canon = f'<link rel="canonical" href="https://{DOMAIN}{canonical}">' if canonical else ""
-    theme = {"purple": "#4A1466", "green": "#115442", "gold": "#987D5B", "red": "#E53023", "white": "#FFFFFF"}[season]
+    theme = {"purple": "#4A1466", "green": "#115442", "gold": "#987D5B", "red": "#E53023"}[season]
     return f"""<!DOCTYPE html>
 <html lang="en" data-season="{season}"><head>
 <meta charset="utf-8">
@@ -384,14 +428,14 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Cormorant:ital,wght@0,500;0,600;0,700;1,500&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 {head_assets}
 </head><body{' data-preview="1"' if preview else ''}>
-<header class="top"><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span><span class="r4"></span><span class="r5"></span></div>
+<header class="top"><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r5"></span><span class="r3"></span><span class="r4"></span></div>
 <div class="wrap">
 <a class="mark" href="{link('home')}"><img class="season-art" src="{art}" alt="" width="44" height="44">Word &amp; Table</a>
 <nav class="main" aria-label="Main">{links}</nav>
 </div></header>
 {preview['bar'] if preview else ''}
 <main>{body}</main>
-<footer><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="r3"></span><span class="r4"></span><span class="r5"></span></div>
+<footer><div class="ribbon" aria-hidden="true"><span class="r1"></span><span class="r5"></span><span class="r3"></span><span class="r4"></span></div>
 <div class="wrap">
 <div><a class="mark" href="{link('home')}">Word &amp; Table</a><p class="plate" style="margin-top:10px">Liturgy · Sacrament · The great tradition</p></div>
 <div><a href="{LINKS['apple']}">Apple Podcasts</a> · <a href="{LINKS['rss']}">RSS</a> · <a href="{LINKS['patreon']}">Patreon</a> · <a href="{LINKS['facebook']}">Facebook</a><br>
@@ -478,9 +522,9 @@ def build_preview(show, eps, path, season_setting=None):
     for c in SEASON_COLOURS:
         with open(os.path.join(HERE, "assets", "seasons", c, "preview.png"), "rb") as f:
             arts[c] = "data:image/png;base64," + base64.b64encode(f.read()).decode()
-    names = {"purple": "Purple", "white": "White", "green": "Green", "red": "Red", "gold": "Gold"}
+    names = {"purple": "Purple", "green": "Green", "red": "Red", "gold": "Gold"}
     buttons = "".join(f'<button type="button" data-season-pick="{c}" aria-pressed="{str(c == season).lower()}">{names[c]}</button>'
-                      for c in ("purple", "white", "green", "red", "gold"))
+                      for c in ("purple", "gold", "green", "red"))
     bar = (f'<div class="pv"><div class="wrap"><span>Preview with the five newest episodes. '
            f'Try each season\'s art:</span>{buttons}</div></div>')
     switch = ("const ART=" + json.dumps(arts) + ";"
@@ -508,7 +552,7 @@ if __name__ == "__main__":
     ap.add_argument("--feed", default=FEED)
     ap.add_argument("--out", default="_site")
     ap.add_argument("--preview")
-    ap.add_argument("--season", help="purple, green, gold, red, white or auto (default: what season.txt says)")
+    ap.add_argument("--season", help="purple, green, gold, red or auto (default: what season.txt says)")
     a = ap.parse_args()
     show, eps = read_feed(a.feed)
     if not eps:
