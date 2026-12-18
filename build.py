@@ -283,7 +283,7 @@ def frame(inner, label="", cls="", tag="div", attrs=""):
 
 
 
-MEMBER_SERIES = ["John", "Exodus", "Hebrews", "Ecclesiastes", "1 Corinthians"]
+MEMBER_SERIES = ["John", "Exodus", "Hebrews", "Ecclesiastes", "Ruth", "1 Corinthians"]
 
 
 def member_covers():
