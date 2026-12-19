@@ -1,5 +1,111 @@
 # Each members episode's own Patreon post, one per line: Season | Episode | address
-# Season is The Gospel of John, Exodus, Hebrews, Ecclesiastes or Ruth; Episode is its number
+# Season is The Gospel of John, Exodus, Hebrews, Ecclesiastes, Ruth or 1 Corinthians; Episode is its number
 # (or Introduction, or a range like 36-38). Until an episode has a line here, its search result
 # sends people to the Patreon membership page.
 # Example: Exodus | 34 | https://www.patreon.com/posts/...
+# Patreon numbering differs from the transcripts at the start of John: the transcripts Introduction, 1-2 (Prologue)
+# and 3-4 (call of the first disciples) are Patreon posts 1, 2 and 4. Exodus transcripts are numbered by chapter.
+
+The Gospel of John | Introduction | https://www.patreon.com/wordandtable/posts/gospel-of-john-116729010?collection=932480
+The Gospel of John | 1 | https://www.patreon.com/wordandtable/posts/prologue-116761835?collection=932480
+The Gospel of John | 2 | https://www.patreon.com/wordandtable/posts/prologue-116761835?collection=932480
+The Gospel of John | 3 | https://www.patreon.com/wordandtable/posts/call-of-first-116779180?collection=932480
+The Gospel of John | 4 | https://www.patreon.com/wordandtable/posts/call-of-first-116779180?collection=932480
+The Gospel of John | 5 | https://www.patreon.com/wordandtable/posts/wedding-at-cana-117661520?collection=932480
+The Gospel of John | 6 | https://www.patreon.com/wordandtable/posts/jesus-cleanses-117662075?collection=932480
+The Gospel of John | 7 | https://www.patreon.com/wordandtable/posts/nicodemus-118262925?collection=932480
+The Gospel of John | 8 | https://www.patreon.com/wordandtable/posts/christs-mission-118263417?collection=932480
+The Gospel of John | 9 | https://www.patreon.com/wordandtable/posts/jesus-with-woman-118263636?collection=932480
+The Gospel of John | 10 | https://www.patreon.com/wordandtable/posts/return-of-jesus-118263801?collection=932480
+The Gospel of John | 11 | https://www.patreon.com/wordandtable/posts/sabbath-healing-118263971?collection=932480
+The Gospel of John | 12 | https://www.patreon.com/wordandtable/posts/three-witnesses-118264153?collection=932480
+The Gospel of John | 13 | https://www.patreon.com/wordandtable/posts/three-witnesses-118264153?collection=932480
+The Gospel of John | 14 | https://www.patreon.com/wordandtable/posts/bread-of-life-121456330?collection=932480
+The Gospel of John | 15 | https://www.patreon.com/wordandtable/posts/aftermath-of-of-121456949?collection=932480
+The Gospel of John | 16 | https://www.patreon.com/wordandtable/posts/jesus-at-feast-121457245?collection=932480
+The Gospel of John | 17 | https://www.patreon.com/wordandtable/posts/woman-caught-in-123640838?collection=932480
+The Gospel of John | 18 | https://www.patreon.com/wordandtable/posts/truth-vs-lies-123641427?collection=932480
+The Gospel of John | 19 | https://www.patreon.com/wordandtable/posts/healing-of-man-123641638?collection=932480
+The Gospel of John | 20 | https://www.patreon.com/wordandtable/posts/gate-to-and-good-123642229?collection=932480
+The Gospel of John | 21 | https://www.patreon.com/wordandtable/posts/jesus-and-father-125699190?collection=932480
+The Gospel of John | 22 | https://www.patreon.com/wordandtable/posts/raising-of-125728329?collection=932480
+The Gospel of John | 23 | https://www.patreon.com/wordandtable/posts/passion-begins-126681700?collection=932480
+The Gospel of John | 24 | https://www.patreon.com/wordandtable/posts/jesus-comes-to-126715282?collection=932480
+The Gospel of John | 25 | https://www.patreon.com/wordandtable/posts/washing-feet-new-126683043?collection=932480
+The Gospel of John | 26 | https://www.patreon.com/wordandtable/posts/first-farewell-126683882?collection=932480
+The Gospel of John | 27 | https://www.patreon.com/wordandtable/posts/second-farewell-128817192?collection=932480
+The Gospel of John | 28 | https://www.patreon.com/wordandtable/posts/second-farewell-129567092?collection=932480
+The Gospel of John | 29 | https://www.patreon.com/wordandtable/posts/jesus-high-130207198?collection=932480
+The Gospel of John | 30 | https://www.patreon.com/wordandtable/posts/bearing-witness-130543971?collection=932480
+The Gospel of John | 31 | https://www.patreon.com/wordandtable/posts/condemnation-and-131248839?collection=932480
+The Gospel of John | 32 | https://www.patreon.com/wordandtable/posts/resurrection-131317927?collection=932480
+The Gospel of John | 33 | https://www.patreon.com/wordandtable/posts/jesus-at-sea-of-132198289?collection=932480
+Exodus | 1 | https://www.patreon.com/wordandtable/posts/book-of-exodus-1-133030778?collection=932480
+Exodus | 2 | https://www.patreon.com/wordandtable/posts/moses-birth-and-133657111?collection=932480
+Exodus | 3 | https://www.patreon.com/wordandtable/posts/burning-bush-134273583?collection=932480
+Exodus | 4 | https://www.patreon.com/wordandtable/posts/signs-given-to-134724274?collection=932480
+Exodus | 5 | https://www.patreon.com/wordandtable/posts/i-do-not-know-134855822?collection=932480
+Exodus | 6 | https://www.patreon.com/wordandtable/posts/god-promises-to-135886643?collection=932480
+Exodus | 7 | https://www.patreon.com/wordandtable/posts/water-to-blood-136430417?collection=932480
+Exodus | 8 | https://www.patreon.com/wordandtable/posts/frogs-gnats-and-136497347?collection=932480
+Exodus | 9 | https://www.patreon.com/wordandtable/posts/livestock-boils-137416035?collection=932480
+Exodus | 10 | https://www.patreon.com/wordandtable/posts/locusts-darkness-138125003?collection=932480
+Exodus | 11 | https://www.patreon.com/wordandtable/posts/last-plague-138631610?collection=932480
+Exodus | 12 | https://www.patreon.com/wordandtable/posts/passover-139647059?collection=932480
+Exodus | 13 | https://www.patreon.com/wordandtable/posts/consecration-139648015?collection=932480
+Exodus | 14 | https://www.patreon.com/wordandtable/posts/crossing-red-sea-139649637?collection=932480
+Exodus | 15 | https://www.patreon.com/wordandtable/posts/song-of-moses-140839367?collection=932480
+Exodus | 16 | https://www.patreon.com/wordandtable/posts/manna-141361755?collection=932480
+Exodus | 17 | https://www.patreon.com/wordandtable/posts/water-from-rock-141844298?collection=932480
+Exodus | 18 | https://www.patreon.com/wordandtable/posts/jethros-counsel-142999232?collection=932480
+Exodus | 19 | https://www.patreon.com/wordandtable/posts/sinai-143360417?collection=932480
+Exodus | 20 | https://www.patreon.com/wordandtable/posts/ten-commandments-144379586?collection=932480
+Exodus | 21 | https://www.patreon.com/wordandtable/posts/law-slaves-144406840?collection=932480
+Exodus | 22 | https://www.patreon.com/wordandtable/posts/law-property-145087882?collection=932480
+Exodus | 23 | https://www.patreon.com/wordandtable/posts/law-sabbaths-and-145528347?collection=932480
+Exodus | 24 | https://www.patreon.com/wordandtable/posts/confirming-146096435?collection=932480
+Exodus | 25 | https://www.patreon.com/wordandtable/posts/sanctuary-ark-146096958?collection=932480
+Exodus | 26 | https://www.patreon.com/wordandtable/posts/construction-of-146533477?collection=932480
+Exodus | 27 | https://www.patreon.com/wordandtable/posts/altar-and-court-146610747?collection=932480
+Exodus | 28 | https://www.patreon.com/wordandtable/posts/priestly-148313477?collection=932480
+Exodus | 29 | https://www.patreon.com/wordandtable/posts/ordaining-148793625?collection=932480
+Exodus | 30 | https://www.patreon.com/wordandtable/posts/altar-of-incense-148794342?collection=932480
+Exodus | 31 | https://www.patreon.com/wordandtable/posts/sabbath-150093254?collection=932480
+Exodus | 32 | https://www.patreon.com/wordandtable/posts/golden-calf-150518283?collection=932480
+Exodus | 33 | https://www.patreon.com/wordandtable/posts/moses-sees-gods-150949649?collection=932480
+Exodus | 34 | https://www.patreon.com/wordandtable/posts/new-tablets-and-151739427?collection=932480
+Exodus | 35 | https://www.patreon.com/wordandtable/posts/building-holy-152823982?collection=932480
+Exodus | 36-38 | https://www.patreon.com/wordandtable/posts/building-holy-152823982?collection=932480
+Exodus | 39-40 | https://www.patreon.com/wordandtable/posts/vestments-and-153512057?collection=932480
+Hebrews | 1 | https://www.patreon.com/wordandtable/posts/hebrews-154039865?collection=932480
+Hebrews | 2 | https://www.patreon.com/wordandtable/posts/such-great-154561287?collection=932480
+Hebrews | 3 | https://www.patreon.com/wordandtable/posts/strive-to-enter-155228135?collection=932480
+Hebrews | 4 | https://www.patreon.com/wordandtable/posts/let-us-hold-fast-156435288?collection=932480
+Hebrews | 5 | https://www.patreon.com/wordandtable/posts/he-is-able-to-to-157458247?collection=932480
+Hebrews | 6 | https://www.patreon.com/wordandtable/posts/by-sacrifice-of-158275704?collection=932480
+Hebrews | 7 | https://www.patreon.com/wordandtable/posts/by-sacrifice-of-158275704?collection=932480
+Hebrews | 8 | https://www.patreon.com/wordandtable/posts/by-faith-160743443?collection=932480
+Hebrews | 9 | https://www.patreon.com/wordandtable/posts/kingdom-that-be-161272271?collection=932480
+Ecclesiastes | 1 | https://www.patreon.com/wordandtable/posts/ecclesiastes-161789422?collection=932480
+Ecclesiastes | 2 | https://www.patreon.com/wordandtable/posts/wisdom-and-162731426?collection=932480
+Ecclesiastes | 3 | https://www.patreon.com/wordandtable/posts/season-and-time-164022975?collection=932480
+Ecclesiastes | 4 | https://www.patreon.com/wordandtable/posts/this-is-vanity-164023509?collection=932480
+Ecclesiastes | 5 | https://www.patreon.com/wordandtable/posts/better-is-end-of-164025071?collection=932480
+Ecclesiastes | 6 | https://www.patreon.com/wordandtable/posts/man-does-not-his-166691464?collection=932480
+Ecclesiastes | 7 | https://www.patreon.com/wordandtable/posts/man-is-going-to-167341865?collection=932480
+Ruth | 1 | https://www.patreon.com/wordandtable/posts/ruth-167929621?collection=932480
+Ruth | 2 | https://www.patreon.com/wordandtable/posts/whose-young-is-169057839?collection=932480
+Ruth | 3 | https://www.patreon.com/wordandtable/posts/spread-your-over-169058181?collection=932480
+Ruth | 4 | https://www.patreon.com/wordandtable/posts/he-shall-be-to-169058367?collection=932480
+# 1 Corinthians: no transcripts in PaulBase yet; these wait for them
+1 Corinthians | 1 | https://www.patreon.com/wordandtable/posts/1-corinthians-171752178?collection=932480
+1 Corinthians | 2 | https://www.patreon.com/wordandtable/posts/foolishness-of-171752413?collection=932480
+1 Corinthians | 3 | https://www.patreon.com/wordandtable/posts/you-are-gods-173017864?collection=932480
+1 Corinthians | 4 | https://www.patreon.com/wordandtable/posts/do-not-be-173018342?collection=932480
+1 Corinthians | 5 | https://www.patreon.com/wordandtable/posts/you-were-bought-174217349?collection=932480
+1 Corinthians | 6 | https://www.patreon.com/wordandtable/posts/knowledge-puffs-174217644?collection=932480
+1 Corinthians | 7 | https://www.patreon.com/wordandtable/posts/servant-to-all-174217939?collection=932480
+1 Corinthians | 8 | https://www.patreon.com/wordandtable/posts/we-who-are-many-174231316?collection=932480
+1 Corinthians | 9 | https://www.patreon.com/wordandtable/posts/woman-is-not-of-176261600?collection=932480
+1 Corinthians | 10 | https://www.patreon.com/wordandtable/posts/it-is-not-lords-177081344?collection=932480
+1 Corinthians | 11 | https://www.patreon.com/wordandtable/posts/concerning-gifts-178293388?collection=932480
