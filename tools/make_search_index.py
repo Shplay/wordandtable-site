@@ -60,6 +60,7 @@ def tidy(t):
     # roles
     both = ALEX + " and " + STEPHEN
     t = re.sub(r"\b(?:[Tt]he|[Bb]oth)\s+(?:hosts|speakers)\b(?=\s+(?:[a-z]+))", both, t)
+    t = re.sub(r"\b(?:[Tt]he|[Bb]oth)\s+(?:hosts|speakers),?\s+(?=" + re.escape(both) + ")", "", t)
     t = re.sub(r"\b[Tt]he speakers\b", both, t)
     t = re.sub(r"\b[Tt]he (?:host|interviewer)\b(?=,?\s+(?:" + v + r"|and|then|also|" + re.escape(ALEX) + r")\b)", ALEX, t)
     t = re.sub(r"\b[Tt]he host,?\s+(?=" + re.escape(ALEX) + ")", "", t)
