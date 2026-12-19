@@ -96,8 +96,12 @@
           else if (has(f.sum, w)) { score += 3; b.found.add(k); }
         });
         if (b.found.size < terms.length) return; // every word has to turn up somewhere in the episode
-        if (phrase && f.txt.includes(phrase)) score += 10;
         b.list.sort((x, y) => y.n - x.n || y.sc - x.sc || x.s.at - y.s.at);
+        const whole = b.list.length && b.list[0].n === terms.length; // one part of the episode has every word
+        const inFields = terms.every(w => has(f.t, w) || has(f.k, w) || has(f.sum, w));
+        if (terms.length > 1 && !whole && !inFields) return; // words scattered across unrelated parts
+        if (phrase && f.txt.includes(phrase)) score += 15;
+        if (whole) score += 8 * terms.length;
         score += b.list.slice(0, 3).reduce((a, x) => a + x.sc * x.n, 0);
         ranked.push({ ep, score, parts: b.list });
       });
