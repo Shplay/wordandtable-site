@@ -3,9 +3,6 @@
 # topic page on Dec 19, 2026. Add, remove or move lines freely; the site picks it up on its next build.
 # A line starting "> " under a heading is a note shown with that topic.
 
-## Survey
-300th-episode
-
 ## Church History
 the-first-century
 the-second-century
