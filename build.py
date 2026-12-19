@@ -329,7 +329,7 @@ def play_btn(ep, label=None):
 
 
 def ep_num(ep):
-    return f'<small>Episode</small>{e(ep["num"])}' if ep["num"] else "<small>Bonus</small>✠"
+    return f'<small>Episode</small>{e(ep["num"])}' if ep["num"] else "<small>Bonus</small>"
 
 
 def ep_row(ep, link):
