@@ -267,3 +267,6 @@ footer .plate{color:var(--brass-300)}
 .hit .at:hover{background:var(--season);color:var(--season-fg)}
 .hit.members .hn{color:var(--ink)}
 .hit.members .hn::before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:6px;vertical-align:-1px;background:currentColor;-webkit-mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E");mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E")}
+/* small Patreon P on the edge of members search results */
+.hit.members{position:relative;padding-right:44px}
+.hit.members::after{content:"";position:absolute;top:22px;right:0;width:26px;height:26px;background:#000;-webkit-mask:center/contain no-repeat url("brand/patreon.svg");mask:center/contain no-repeat url("brand/patreon.svg")}
