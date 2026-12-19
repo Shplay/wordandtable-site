@@ -4,7 +4,7 @@
    To change a season's colours, edit its line under "Seasons"; its art lives in assets/seasons/<colour>/. */
 :root{
   color-scheme:light;
-  --parch-50:#fcfaf5;--parch-100:#f6f1e5;--parch-200:#ece5d3;--parch-300:#ddd3bb;
+  --parch-50:#fdfcf9;--parch-100:#f9f7f2;--parch-200:#efebe1;--parch-300:#ddd3bb;
   --brass-300:#d4c78f;--brass-400:#c2b06c;--brass-500:#ae9d58;--brass-600:#8f7f40;--brass-700:#6e612f;
   --umber-500:#6b6555;--umber-600:#5c523b;--umber-700:#463f2e;--umber-800:#2f2a1f;--umber-900:#1f1b14;
   --ink:var(--umber-800);--soft:var(--umber-500);
@@ -25,7 +25,7 @@
 html{scroll-padding-top:90px;background:var(--parch-100)}
 body{margin:0;color:var(--ink);font:16.5px/1.7 var(--body);letter-spacing:.012em;overflow-x:clip;padding-bottom:96px;
   background:var(--parch-100);
-  background-image:radial-gradient(ellipse at 50% -10%,rgb(255 255 255/.65),transparent 60%),radial-gradient(ellipse at 50% 120%,rgb(174 157 88/.10),transparent 55%);
+  background-image:radial-gradient(ellipse at 50% -10%,rgb(255 255 255/.65),transparent 60%),radial-gradient(ellipse at 50% 120%,rgb(174 157 88/.06),transparent 55%);
   background-attachment:fixed;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--brass-300);color:var(--umber-900)}
 a{color:inherit}
