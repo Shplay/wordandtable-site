@@ -618,28 +618,64 @@ def search_data(eps):
         return None, ["No data/search-meta.json yet."]
     meta = json.load(open(path, encoding="utf-8"))["eps"]
     import difflib
+
+    def tkey(t):
+        t = re.sub(r"^\((guest|mini|mailbag)\)\s*", "", (t or "").strip(), flags=re.I)
+        return title_key(t.replace("_", "'"))
+
+    def num(x):
+        try:
+            return float(x)
+        except (TypeError, ValueError):
+            return None
+
     keys = {}
     for x in eps:
         keys.setdefault(title_key(x["title"]), []).append(x)
-    used, out, report = set(), [], []
-    for m in meta:
+    used, match = set(), {}
+    # 1: same title. Where two episodes share a title, the closest episode number wins.
+    for i, m in enumerate(meta):
         cands = []
         for t in (m.get("t"), m.get("file")):
-            cands += [x for x in keys.get(title_key(t or ""), []) if x["id"] not in used]
-        if not cands:
-            close = difflib.get_close_matches(title_key(m.get("file") or m.get("t") or ""), list(keys), n=1, cutoff=0.88)
-            if close:
-                cands = [x for x in keys[close[0]] if x["id"] not in used]
-        ep = None
+            cands += [x for x in keys.get(tkey(t), []) if x["id"] not in used and x not in cands]
         if cands:
-            ep = next((x for x in cands if x["num"] and x["num"] == m["n"]), None) or cands[-1]
-            used.add(ep["id"])
+            n = num(m["n"])
+            ep = min(cands, key=lambda x: abs((num(x["num"]) or 1e6) - (n or 0)))
+            used.add(ep["id"]); match[i] = ep
+    # 2: a close title with a nearby episode number (the feed's numbers run a few behind PaulBase's)
+    for i, m in enumerate(meta):
+        if i in match:
+            continue
+        n, k = num(m["n"]), tkey(m.get("file") or m.get("t"))
+        best, score = None, 0
+        for x in eps:
+            if x["id"] in used:
+                continue
+            xn = num(x["num"])
+            if n is not None and float(n).is_integer():
+                if xn is None or abs(xn - n) > 3:
+                    continue
+                need = 0.6
+            else:  # PaulBase's 192.5-style numbers are bonus episodes
+                if xn is not None:
+                    continue
+                need = 0.8
+            r = difflib.SequenceMatcher(None, k, title_key(x["title"])).ratio()
+            if r >= need and r > score:
+                best, score = x, r
+        if best:
+            used.add(best["id"]); match[i] = best
+    out, report = [], []
+    for i, m in enumerate(meta):
         row = {"s": m["sec"], "sum": m["sum"], "tp": m["tp"], "kt": m["kt"], "sc": m["sc"], "wc": m["wc"]}
+        ep = match.get(i)
         if ep:
             row.update({"id": ep["id"], "slug": ep["slug"], "t": ep["title"], "n": ep["num"]})
-            report.append(f"ok     {m['n']:>4} {m.get('file')}  ->  {ep['num'] or 'bonus'} {ep['title']}")
+            report.append(f"ok     {m['n']:>5} {m.get('file')}  ->  {ep['num'] or 'bonus'} {ep['title']}")
         else:
-            report.append(f"NO MATCH {m['n']:>4} {m.get('file')}")
+            row["s"] = [[h, "", 0, []] for h, *_ in m["sec"]]  # keep the numbering of sections, drop the text
+            row.update({"sum": "", "kt": [], "sc": [], "wc": []})
+            report.append(f"NO MATCH {m['n']:>5} {m.get('file')}")
         out.append(row)
     matched = sum(1 for r in out if "id" in r)
     report.insert(0, f"{matched} of {len(out)} PaulBase transcripts matched to feed episodes")
@@ -668,7 +704,7 @@ def topics_page(eps, link, groups, has_search, ver):
                       for x in items)
         body = (f'<h2 id="{tid(h)}">{e(h)}</h2>' + (f'<p class="note">{e(note)}</p>' if note else "") +
                 f'<ul class="tlist">{lis}</ul>')
-        cards.append(frame(body, label=f"{len(items)} episodes", cls="topic"))
+        cards.append(frame(body, label=f"{len(items)} episode{'' if len(items) == 1 else 's'}", cls="topic"))
     search = ""
     if has_search:
         search = (f'<div class="search tsearch" id="tsearch" data-src="/topics/search.json?v={ver}" data-words="/topics/words.json?v={ver}">'
