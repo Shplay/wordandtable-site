@@ -387,6 +387,18 @@ def wheel_card(mark, season_name=""):
     return f'<div class="wheelcard">{inner}</div>'
 
 
+# What the home page shows above its headline.
+# "logo": the season's square Word & Table logo (on for now, Dec 19).
+# "wheel": the title card with the scrolling word pairs from antinomies.txt. Set it back to "wheel" to bring it back.
+TITLE_CARD = "logo"
+
+
+def logo_card(art, season_name=""):
+    src = art if art.startswith("data:") else f"{art}?v={asset_version()}"
+    img = f'<img src="{src}" alt="Word &amp; Table" width="900" height="900">'
+    return f'<div class="logocard">{frame(img, label=e(season_name) if season_name else "", cls="art")}</div>'
+
+
 def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
     latest = eps[0]
     recent = "".join(ep_row(x, link) for x in eps[1:7])
@@ -396,7 +408,7 @@ def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
 <div class="meta">{('Episode ' + e(latest['num'])) if latest['num'] else 'Bonus episode'} · {e(latest['date'])} · {e(latest['len'])}</div></div></div>
 <p class="sum">{e(latest['summary'])}</p>""", label="Newest episode", cls="latest")
     return f"""<section class="hero hero-wheel"><div class="wrap">
-{wheel_card(mark, season_name)}
+{wheel_card(mark, season_name) if TITLE_CARD == "wheel" else logo_card(art, season_name)}
 <div class="hero-text">
 <p class="plate">{kicker}</p>
 <h1>Liturgy, sacrament <em>&amp;</em> the great tradition</h1>
@@ -620,7 +632,7 @@ def build_preview(show, eps, path, season_setting=None):
               "const c=b.dataset.seasonPick;document.documentElement.dataset.season=c;"
               "document.querySelectorAll('img.season-art,.frame.art img').forEach(i=>i.src=ART[c]);"
               "document.querySelectorAll('[data-season-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));"
-              "document.querySelectorAll('.art-col .label,.wheelcard .label').forEach(l=>l.hidden=true);});")
+              "document.querySelectorAll('.art-col .label,.wheelcard .label,.logocard .label').forEach(l=>l.hidden=true);});")
     views = [f'<div class="view" id="v-home" data-nav="">{home(show, eps, link, arts[season], season_name, mark)}</div>',
              f'<div class="view" id="v-episodes" data-nav="episodes">{episodes_page(eps, link)}</div>',
              f'<div class="view" id="v-about" data-nav="about">{about_page(show, link)}</div>']

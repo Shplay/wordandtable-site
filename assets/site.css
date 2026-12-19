@@ -206,6 +206,7 @@ footer .plate{color:var(--brass-300)}
 .wheel-pause:hover,.wheel-pause:focus-visible{opacity:1}
 .wheel-pause svg{width:14px;height:14px}
 .wheel-pause[aria-pressed=true] .i-pause,.wheel-pause:not([aria-pressed=true]) .i-play{display:none}
+.logocard{width:clamp(200px,34vw,360px);margin:0 auto}
 .hero-text{max-width:780px;margin:clamp(28px,4vw,46px) auto 0;text-align:center}
 .hero-text .subhead{margin-left:auto;margin-right:auto}
 .hero-text .listen{justify-content:center}
