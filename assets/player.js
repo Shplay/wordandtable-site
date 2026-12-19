@@ -45,9 +45,21 @@
     else audio.pause();
   };
 
+  // A button with data-at plays its episode from that many seconds in (topic search results).
+  const playFrom = (id, at) => {
+    if (id !== now) {
+      load(id);
+      audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, { once: true });
+    } else if (audio.readyState > 0) audio.currentTime = at;
+    if (audio.paused) audio.play().catch(() => { msg.textContent = "The episode didn't start. Try the play button again."; });
+  };
+
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-ep]');
-    if (b) { ev.preventDefault(); toggle(b.dataset.ep); }
+    if (!b) return;
+    ev.preventDefault();
+    if (b.dataset.at !== undefined) playFrom(b.dataset.ep, parseFloat(b.dataset.at) || 0);
+    else toggle(b.dataset.ep);
   });
   main.addEventListener('click', () => toggle());
   $('#p-back').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 15); });

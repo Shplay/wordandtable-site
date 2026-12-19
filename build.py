@@ -25,7 +25,7 @@ LINKS = {
     "patreon": "https://www.patreon.com/wordandtable",
     "members": "https://www.patreon.com/c/wordandtable/membership",
     "facebook": "https://www.facebook.com/wordandtablepodcast",
-    "index": "https://saintpaulshouseofformation.com/w-t-topics/",
+    "index": "/topics/",
     "sphf": "https://saintpaulshouseofformation.com/",
     "email": "wordtablepodcast@gmail.com",
 }
@@ -266,7 +266,7 @@ def asset_version():
     if _ASSET_V is None:
         import hashlib
         h = hashlib.sha1()
-        for f in ("site.css", "player.js"):
+        for f in ("site.css", "player.js", "topics.js"):
             with open(os.path.join(HERE, "assets", f), "rb") as fh:
                 h.update(fh.read())
         _ASSET_V = h.hexdigest()[:10]
@@ -427,7 +427,7 @@ def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
 <div class="tiles">
-{frame(f'<h3>Episodes by topic</h3><p>Looking for baptism, the Eucharist, the Daily Office or the councils? The topic index gathers years of episodes in one place.</p><a class="more" href="{LINKS["index"]}">Open the topic index</a>', label="Index", cls="tile")}
+{frame(f'<h3>Episodes by topic</h3><p>Looking for baptism, the Eucharist, the Daily Office or the councils? Search every episode by topic, or by any word said on the show.</p><a class="more" href="{link("topics")}">Open the topic index</a>', label="Index", cls="tile")}
 {frame(f'<h3>Saint Paul&#39;s House of Formation</h3><p>Courses in Scripture, theology and worship for Anglicans who want to go deeper.</p><a class="more" href="{LINKS["sphf"]}">See the courses</a>', label="Courses", cls="tile")}
 {frame(f'<h3>Write to the show</h3><p>Questions, ideas for an episode, or a note about something we said.</p><a class="more" href="mailto:{LINKS["email"]}">Email us</a>', label="Letters", cls="tile")}
 </div></div></section>"""
@@ -491,7 +491,7 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
     links = "".join(
         f'<a href="{LINKS["members"] if k == "members" else link(k)}"{" aria-current=\"page\"" if k == current else ""}>{t}</a>'
         for k, t in nav)
-    links += f'<a href="{LINKS["index"]}">Topic index</a>'
+    links += f'<a href="{link("topics") if LINKS["index"] == "/topics/" else LINKS["index"]}"{" aria-current=\"page\"" if current == "topics" else ""}>Topic index</a>'
     if preview:
         head_assets = f"<style>{preview['css']}</style>"
         tail = f"<script>{preview['js']}</script>"
@@ -552,6 +552,145 @@ def player_json(eps):
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
+# ---------- topic index and search ----------
+
+def fold(t):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", (t or "").lower())
+    return "".join(c for c in t if not unicodedata.combining(c))
+
+
+NUMWORDS = {"1st": "first", "2nd": "second", "3rd": "third", "4th": "fourth", "5th": "fifth", "st": "saint"}
+
+
+def title_key(t):
+    """Loose key for matching one title to another: case, punctuation, 'the' and 1st/first don't matter."""
+    t = re.sub(r"['\u2019]", "", fold(t).replace("&", " and "))
+    ws = [NUMWORDS.get(w, w) for w in re.findall(r"[a-z0-9]+", t)]
+    return "".join(w for w in ws if w not in ("the", "a", "an"))
+
+
+def read_topics():
+    """[(heading, note, [episode page names])] from topics.txt."""
+    out = []
+    try:
+        with open(os.path.join(HERE, "topics.txt"), encoding="utf-8") as f:
+            for line in f:
+                line = line.rstrip("\n").strip()
+                if not line or line.startswith("# "):
+                    continue
+                if line.startswith("## "):
+                    out.append([line[3:].strip(), "", []])
+                elif out and line.startswith("> "):
+                    out[-1][1] = line[2:].strip()
+                elif out:
+                    out[-1][2].append(line.strip("/ "))
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def topic_groups(eps):
+    """Topics with their feed episodes, and the page names that matched nothing."""
+    by_slug = {x["slug"]: x for x in eps}
+    by_key = {}
+    for x in eps:
+        by_key.setdefault(title_key(x["title"]), x)
+    groups, missing = [], []
+    for head, note, slugs in read_topics():
+        items, seen = [], set()
+        for sl in slugs:
+            ep = by_slug.get(sl) or by_key.get(title_key(sl.replace("-", " ")))
+            if not ep:
+                missing.append(f"{head}: {sl}")
+                continue
+            if ep["slug"] not in seen:
+                seen.add(ep["slug"])
+                items.append(ep)
+        groups.append((head, note, items))
+    return groups, missing
+
+
+def search_data(eps):
+    """The PaulBase index (data/search-meta.json) matched to feed episodes, plus a report of what matched."""
+    path = os.path.join(HERE, "data", "search-meta.json")
+    if not os.path.exists(path):
+        return None, ["No data/search-meta.json yet."]
+    meta = json.load(open(path, encoding="utf-8"))["eps"]
+    import difflib
+    keys = {}
+    for x in eps:
+        keys.setdefault(title_key(x["title"]), []).append(x)
+    used, out, report = set(), [], []
+    for m in meta:
+        cands = []
+        for t in (m.get("t"), m.get("file")):
+            cands += [x for x in keys.get(title_key(t or ""), []) if x["id"] not in used]
+        if not cands:
+            close = difflib.get_close_matches(title_key(m.get("file") or m.get("t") or ""), list(keys), n=1, cutoff=0.88)
+            if close:
+                cands = [x for x in keys[close[0]] if x["id"] not in used]
+        ep = None
+        if cands:
+            ep = next((x for x in cands if x["num"] and x["num"] == m["n"]), None) or cands[-1]
+            used.add(ep["id"])
+        row = {"s": m["sec"], "sum": m["sum"], "tp": m["tp"], "kt": m["kt"], "sc": m["sc"], "wc": m["wc"]}
+        if ep:
+            row.update({"id": ep["id"], "slug": ep["slug"], "t": ep["title"], "n": ep["num"]})
+            report.append(f"ok     {m['n']:>4} {m.get('file')}  ->  {ep['num'] or 'bonus'} {ep['title']}")
+        else:
+            report.append(f"NO MATCH {m['n']:>4} {m.get('file')}")
+        out.append(row)
+    matched = sum(1 for r in out if "id" in r)
+    report.insert(0, f"{matched} of {len(out)} PaulBase transcripts matched to feed episodes")
+    return out, report
+
+
+def file_version(*paths):
+    import hashlib
+    h = hashlib.sha1()
+    for p in paths:
+        if os.path.exists(p):
+            with open(p, "rb") as f:
+                h.update(f.read())
+    return h.hexdigest()[:10]
+
+
+def topics_page(eps, link, groups, has_search, ver):
+    def tid(h):
+        return "t-" + slugify(h)
+    nav = "".join(f'<a href="#{tid(h)}">{e(h)}<span>{len(items)}</span></a>' for h, _, items in groups if items)
+    cards = []
+    for h, note, items in groups:
+        if not items:
+            continue
+        lis = "".join(f'<li><a href="{link("ep", x["slug"])}"><span class="n">{e(x["num"]) if x["num"] else "Bonus"}</span>{e(x["title"])}</a></li>'
+                      for x in items)
+        body = (f'<h2 id="{tid(h)}">{e(h)}</h2>' + (f'<p class="note">{e(note)}</p>' if note else "") +
+                f'<ul class="tlist">{lis}</ul>')
+        cards.append(frame(body, label=f"{len(items)} episodes", cls="topic"))
+    search = ""
+    if has_search:
+        search = (f'<div class="search tsearch" id="tsearch" data-src="/topics/search.json?v={ver}" data-words="/topics/words.json?v={ver}">'
+                  '<label class="sr" for="tq">Search every episode</label>'
+                  '<input id="tq" type="search" placeholder="Try purgatory, Athanasius or John 6" autocomplete="off" enterkeyhint="search">'
+                  '</div><p class="count" id="tcount" role="status"></p><ol class="hits" id="hits" hidden></ol>'
+                  '<button class="btn" id="tmore" type="button" hidden>Show more</button>')
+    lede = ("Search every episode by subject, person, book of the Bible or any word said on the show. "
+            "Each result plays from the moment it comes up." if has_search else
+            "Every episode, sorted by subject.")
+    return f"""<section class="band"><div class="wrap">
+<p class="plate">Topic index</p>
+<h1>Episodes by topic</h1>
+<p class="lede">{lede}</p>
+{search}
+<div id="browse">
+<nav class="topicnav" aria-label="Topics">{nav}</nav>
+<div class="topics">{"".join(cards)}</div>
+</div>
+</div></section>"""
+
+
 # ---------- writing ----------
 
 def build_site(show, eps, out, season_setting=None, base=""):
@@ -559,12 +698,12 @@ def build_site(show, eps, out, season_setting=None, base=""):
     art = f"/assets/seasons/{season}/wordmark.png"
 
     def link(kind, slug=""):
-        return {"home": "/", "episodes": "/episodes/", "about": "/about/"}.get(kind, f"/episodes/{slug}/")
+        return {"home": "/", "episodes": "/episodes/", "about": "/about/", "topics": "/topics/"}.get(kind, f"/episodes/{slug}/")
 
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "assets"))
-    for f in ("site.css", "player.js", "wordmark-mask.png"):
+    for f in ("site.css", "player.js", "topics.js", "wordmark-mask.png"):
         shutil.copy(os.path.join(HERE, "assets", f), os.path.join(out, "assets", f))
     shutil.copytree(os.path.join(HERE, "assets", "seasons", season), os.path.join(out, "assets", "seasons", season),
                     ignore=shutil.ignore_patterns("preview.png"))
@@ -590,6 +729,21 @@ def build_site(show, eps, out, season_setting=None, base=""):
     write("/", page("Word & Table podcast", home(show, eps, link, art, season_name), player_json(eps[:7]), desc, canonical="/"))
     write("/episodes/", page("All episodes · Word & Table", episodes_page(eps, link), allj, desc, "episodes", "/episodes/"))
     write("/about/", page("About · Word & Table", about_page(show, link), "[]", desc, "about", "/about/"))
+    groups, missing = topic_groups(eps)
+    sdata, report = search_data(eps)
+    ver = file_version(os.path.join(HERE, "data", "search-meta.json"), os.path.join(HERE, "data", "search-words.json"),
+                       os.path.join(HERE, "topics.txt"))
+    os.makedirs(os.path.join(out, "topics"), exist_ok=True)
+    if sdata is not None:
+        with open(os.path.join(out, "topics", "search.json"), "w", encoding="utf-8") as f:
+            json.dump(sdata, f, ensure_ascii=False, separators=(",", ":"))
+        shutil.copy(os.path.join(HERE, "data", "search-words.json"), os.path.join(out, "topics", "words.json"))
+    with open(os.path.join(out, "topics", "report.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(report + ["", f"{len(missing)} topic list entries with no episode:"] + missing) + "\n")
+    tpage = page("Episodes by topic · Word & Table", topics_page(eps, link, groups, sdata is not None, ver), allj,
+                 "Search every Word & Table episode by topic, person, book of the Bible or word.", "topics", "/topics/")
+    tpage = tpage.replace("</body>", f'<script src="/assets/topics.js?v={asset_version()}"></script>\n</body>', 1)
+    write("/topics/", tpage)
     for i, ep in enumerate(eps):
         prev = eps[i + 1] if i + 1 < len(eps) else None
         nxt = eps[i - 1] if i > 0 else None
@@ -610,7 +764,7 @@ def build_preview(show, eps, path, season_setting=None):
     season, season_name = pick_season(season_setting)
 
     def link(kind, slug=""):
-        return {"home": "#home", "episodes": "#episodes", "about": "#about"}.get(kind, f"#ep-{slug}")
+        return {"home": "#home", "episodes": "#episodes", "about": "#about", "topics": "#episodes"}.get(kind, f"#ep-{slug}")
 
     with open(os.path.join(HERE, "assets", "site.css"), encoding="utf-8") as f:
         css = f.read()
