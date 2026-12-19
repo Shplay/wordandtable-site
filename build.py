@@ -396,7 +396,7 @@ TITLE_CARD = "logo"
 def logo_card(art, season_name=""):
     src = art if art.startswith("data:") else f"{art}?v={asset_version()}"
     img = f'<img src="{src}" alt="Word &amp; Table" width="900" height="900">'
-    return f'<div class="logocard">{frame(img, label=e(season_name) if season_name else "", cls="art")}</div>'
+    return f'<div class="logocard">{frame(img, cls="art")}</div>'
 
 
 def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
