@@ -122,7 +122,7 @@
           // members episodes live on Patreon: send people to the episode there to subscribe and listen
           return `<li class="hit members"><div class="hn">Members podcast</div>
 <h3><a href="${esc(ep.url)}" rel="noopener">${mark(ep.t)}</a></h3>${head}<div class="acts">
-<a class="btn solid sm" href="${esc(ep.url)}" rel="noopener">Listen on Patreon</a><span class="also">For members</span></div></li>`;
+<a class="btn solid sm" href="${esc(ep.url)}" rel="noopener">Listen on Patreon</a></div></li>`;
         }
         const play = top
           ? `<button class="btn solid sm" type="button" data-ep="${esc(ep.id)}" data-at="${top.s.at}">Play from ${fmt(top.s.at)}</button>`
