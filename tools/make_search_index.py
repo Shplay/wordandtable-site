@@ -59,10 +59,13 @@ def secs(ts):
 def main(pb):
     metas = sorted(glob.glob(os.path.join(pb, "metadata", SUB, "*.json")))
     eps, sections, sec_words = [], [], []
+    names = {os.path.basename(m).split(" (transcribed")[0] for m in metas}
     for mf in metas:
         meta = json.load(open(mf, encoding="utf-8"))
         name = os.path.basename(mf).split(" (transcribed")[0]
-        m = re.match(r"(\d+)\s*-\s*(.+)", name)
+        if name.endswith("(1)") and name[:-3].rstrip() in names:
+            continue  # a second copy of the same transcript
+        m = re.match(r"(\d+(?:\.\d+)?)\s*-\s*(.+)", name)
         num, title = (m.group(1), m.group(2).strip()) if m else ("", name)
         src = os.path.join(pb, "content", meta["source"])
         lines = open(src, encoding="utf-8", errors="replace").read().split("\n") if os.path.exists(src) else []
