@@ -636,6 +636,8 @@ def search_data(eps):
     used, match = set(), {}
     # 1: same title. Where two episodes share a title, the closest episode number wins.
     for i, m in enumerate(meta):
+        if m.get("members"):
+            continue
         cands = []
         for t in (m.get("t"), m.get("file")):
             cands += [x for x in keys.get(tkey(t), []) if x["id"] not in used and x not in cands]
@@ -647,7 +649,7 @@ def search_data(eps):
             used.add(ep["id"]); match[i] = ep
     # 2: a close title with a nearby episode number (the feed's numbers run a few behind PaulBase's)
     for i, m in enumerate(meta):
-        if i in match:
+        if i in match or m.get("members"):
             continue
         n, k = num(m["n"]), tkey(m.get("file") or m.get("t"))
         best, score = None, 0
@@ -669,8 +671,16 @@ def search_data(eps):
         if best:
             used.add(best["id"]); match[i] = best
     out, report = [], []
+    links = members_links()
     for i, m in enumerate(meta):
         row = {"s": m["sec"], "sum": m["sum"], "tp": m["tp"], "kt": m["kt"], "sc": m["sc"], "wc": m["wc"]}
+        if m.get("members"):
+            # members episodes: no audio here, the result sends people to the episode's Patreon post
+            url = links.get((m["season"].lower(), m["ep"].lower()))
+            row.update({"members": 1, "t": m["t"], "url": url or LINKS["members"]})
+            report.append(f"members {m['t']}  ->  {'its Patreon post' if url else 'the Patreon membership page'}")
+            out.append(row)
+            continue
         ep = match.get(i)
         if ep:
             row.update({"id": ep["id"], "slug": ep["slug"], "t": ep["title"], "n": ep["num"]})
@@ -681,8 +691,24 @@ def search_data(eps):
             report.append(f"NO MATCH {m['n']:>5} {m.get('file')}")
         out.append(row)
     matched = sum(1 for r in out if "id" in r)
-    report.insert(0, f"{matched} of {len(out)} PaulBase transcripts matched to feed episodes")
+    public = sum(1 for r in out if not r.get("members"))
+    report.insert(0, f"{matched} of {public} PaulBase transcripts matched to feed episodes; "
+                     f"{len(out) - public} members episodes, {sum(1 for r in out if r.get('members') and r['url'] != LINKS['members'])} with their own Patreon post")
     return out, report
+
+
+def members_links():
+    """{(season, episode): Patreon post address} from members-links.txt ("Exodus | 34 | https://www.patreon.com/posts/...")."""
+    out = {}
+    try:
+        with open(os.path.join(HERE, "members-links.txt"), encoding="utf-8") as f:
+            for line in f:
+                parts = [x.strip() for x in line.split("|")]
+                if len(parts) == 3 and not line.startswith("#") and parts[2].startswith("https://www.patreon.com/"):
+                    out[(parts[0].lower(), parts[1].lower())] = parts[2]
+    except FileNotFoundError:
+        pass
+    return out
 
 
 def file_version(*paths):
@@ -771,7 +797,7 @@ def build_site(show, eps, out, season_setting=None, base=""):
     groups, missing = topic_groups(eps)
     sdata, report = search_data(eps)
     ver = file_version(os.path.join(HERE, "data", "search-meta.json"), os.path.join(HERE, "data", "search-words.json"),
-                       os.path.join(HERE, "topics.txt"))
+                       os.path.join(HERE, "topics.txt"), os.path.join(HERE, "members-links.txt"))
     os.makedirs(os.path.join(out, "topics"), exist_ok=True)
     if sdata is not None:
         with open(os.path.join(out, "topics", "search.json"), "w", encoding="utf-8") as f:

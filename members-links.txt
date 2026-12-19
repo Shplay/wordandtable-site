@@ -1,0 +1,5 @@
+# Each members episode's own Patreon post, one per line: Season | Episode | address
+# Season is The Gospel of John, Exodus, Hebrews, Ecclesiastes or Ruth; Episode is its number
+# (or Introduction, or a range like 36-38). Until an episode has a line here, its search result
+# sends people to the Patreon membership page.
+# Example: Exodus | 34 | https://www.patreon.com/posts/...

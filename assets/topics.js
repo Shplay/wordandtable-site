@@ -87,7 +87,7 @@
       });
       ranked = [];
       data.forEach((ep, i) => {
-        if (!ep.id) return;
+        if (!ep.id && !ep.members) return;
         const f = fields[i], b = best.get(i) || { found: new Set(), list: [] };
         let score = 0;
         terms.forEach((w, k) => {
@@ -118,6 +118,12 @@
         const head = top
           ? `<p class="sec"><strong>${mark(top.s.h)}.</strong> ${mark(top.s.s, 260)}</p>`
           : `<p class="sec">${mark(ep.sum, 260)}</p>`;
+        if (ep.members) {
+          // members episodes live on Patreon: send people to the episode there to subscribe and listen
+          return `<li class="hit members"><div class="hn">Members podcast</div>
+<h3><a href="${esc(ep.url)}" rel="noopener">${mark(ep.t)}</a></h3>${head}<div class="acts">
+<a class="btn solid sm" href="${esc(ep.url)}" rel="noopener">Listen on Patreon</a><span class="also">For members</span></div></li>`;
+        }
         const play = top
           ? `<button class="btn solid sm" type="button" data-ep="${esc(ep.id)}" data-at="${top.s.at}">Play from ${fmt(top.s.at)}</button>`
           : `<button class="btn solid sm" type="button" data-ep="${esc(ep.id)}" data-at="0">Play</button>`;
