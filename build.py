@@ -566,6 +566,7 @@ NUMWORDS = {"1st": "first", "2nd": "second", "3rd": "third", "4th": "fourth", "5
 def title_key(t):
     """Loose key for matching one title to another: case, punctuation, 'the' and 1st/first don't matter."""
     t = re.sub(r"['\u2019]", "", fold(t).replace("&", " and "))
+    t = re.sub(r"(\d),(\d{3})", r"\1\2", t).replace("five thousand", "5000").replace("four thousand", "4000")
     ws = [NUMWORDS.get(w, w) for w in re.findall(r"[a-z0-9]+", t)]
     return "".join(w for w in ws if w not in ("the", "a", "an"))
 
@@ -638,8 +639,10 @@ def search_data(eps):
         cands = []
         for t in (m.get("t"), m.get("file")):
             cands += [x for x in keys.get(tkey(t), []) if x["id"] not in used and x not in cands]
+        n = num(m["n"])
+        if n is not None and not float(n).is_integer():  # PaulBase's 192.5-style numbers are bonus episodes
+            cands = [x for x in cands if not x["num"]]
         if cands:
-            n = num(m["n"])
             ep = min(cands, key=lambda x: abs((num(x["num"]) or 1e6) - (n or 0)))
             used.add(ep["id"]); match[i] = ep
     # 2: a close title with a nearby episode number (the feed's numbers run a few behind PaulBase's)
