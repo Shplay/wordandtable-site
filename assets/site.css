@@ -235,4 +235,4 @@ footer .plate{color:var(--brass-300)}
 .frame.patreon .btn.solid:hover{background:rgb(255 255 255/.86)}
 .frame.patreon .covers img{border-color:rgb(255 255 255/.18);box-shadow:none}
 .frame.patreon .series{color:#fff}
-.patreon-logo{display:block;height:22px;width:auto;margin-bottom:16px}
+.patreon-logo{display:block;width:30px;height:30px;margin-bottom:16px}
