@@ -312,7 +312,7 @@ def members_card():
     else:
         art = "<ul class=\"series\">" + "".join(f"<li>{e(x)}</li>" for x in MEMBER_SERIES) + "</ul>"
     logo = patreon_logo()
-    mark = f'<img class="patreon-logo" src="/assets/brand/{e(logo)}" alt="Patreon" height="28">' if logo else ""
+    mark = f'<img class="patreon-logo" src="/assets/brand/{e(logo)}" alt="Patreon" height="22">' if logo else ""
     return frame(f"""<div class="members"><div class="copy">
 {mark}<h2>The members podcast</h2>
 <p>Go book by book through Scripture with Fr. Alex and Fr. Stephen. Members on Patreon get every series and its full archive.</p>
