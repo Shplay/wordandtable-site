@@ -111,7 +111,8 @@ def secs(ts):
 MEMBERS = "podcast_transcripts/Word & Table Members Podcast"
 # Members seasons: folder start -> (name on the site, host). Danny Linton hosts the Old Testament seasons.
 SEASONS = {"Season 1": ("The Gospel of John", ALEX), "Season 2": ("Exodus", DANNY), "Season 3": ("Hebrews", ALEX),
-           "Season 4": ("Ecclesiastes", DANNY), "Season 5": ("Ruth", DANNY)}
+           "Season 4": ("Ecclesiastes", DANNY), "Season 5": ("Ruth", DANNY),
+           "Season 6": ("1 Corinthians", DANNY)}
 
 
 def members_files(pb):
