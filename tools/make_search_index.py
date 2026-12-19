@@ -24,6 +24,53 @@ know think say said actually right well mean one two also way lot just even much
 welcome back word table podcast alex stephen father""".split())
 
 
+# How the show works (Alex, Dec 19): Fr. Alex is always the host and asks the questions;
+# Fr. Stephen answers them and does most of the talking. PaulBase's summaries say
+# "the host", "the speaker", "Gauthier" and so on; these rules turn them into the two names.
+ASKING = ("ask", "asks", "asked", "asking", "introduce", "introduces", "open", "opens", "close", "closes",
+          "welcome", "welcomes", "thank", "thanks", "thanking", "invite", "invites", "wonder", "wonders",
+          "raise", "raises", "pose", "poses", "prompt", "prompts", "follow", "follows", "wrap", "wraps", "return", "returns")
+SPEAKING = ("says", "explains", "describes", "argues", "notes", "links", "presents", "distinguishes", "calls",
+            "then", "lists", "reads", "names", "also", "suggests", "gives", "compares", "answers", "concludes",
+            "ties", "identifies", "contrasts", "recalls", "warns", "summarizes", "summarises", "adds", "outlines",
+            "connects", "attributes", "traces", "replies", "emphasises", "emphasizes", "offers", "cites", "points",
+            "shares", "apologises", "apologizes", "covers", "defines", "observes", "recounts", "mentions", "treats",
+            "agrees", "thinks", "holds", "insists", "stresses", "admits", "uses", "quotes", "refers", "reflects",
+            "remarks", "responds", "clarifies", "finds", "reports", "relates", "tells", "draws", "sees", "speaks",
+            "recommends", "urges", "closes", "maintains", "proposes", "corrects", "doubts", "returns", "turns",
+            "asks", "introduces", "thanks", "opens", "wonders", "raises", "invites", "prefers", "associates",
+            "counts", "grounds", "states", "likens", "jokes", "illustrates", "walks", "considers", "frames",
+            "comments", "understands", "places")
+ALEX, STEPHEN = "Fr. Alex", "Fr. Stephen"
+
+
+def tidy(t):
+    if not t:
+        return t
+    v = "|".join(sorted(set(SPEAKING) | set(ASKING), key=len, reverse=True))
+    ask = "|".join(ASKING)
+    # full names first
+    t = re.sub(r"\b(?:Fr\.?|Father)\s+Stephen\s+Gauthier\b|\bStephen\s+Gauthier\b|\b(?:Fr\.?|Father)\s+Gauthier\b|\bFather\s+Stephen\b|\bFr\s+Stephen\b", STEPHEN, t)
+    t = re.sub(r"(?<!Fr\. )(?<!Father )\bAlex\s+Wilgus\b|\b(?:Fr\.?|Father)\s+Alex\b", ALEX, t)
+    t = re.sub(r"(?<!Fr\. )\bWilgus\b", ALEX, t)
+    t = re.sub(r"(?<!Fr\. )(?<!Father )\bAlex\b(?!andria|ander)", ALEX, t)
+    t = re.sub(r"\bGauthier\b", STEPHEN, t)
+    # a bare "Stephen" only where he is speaking; St. Stephen and Pope Stephen stay
+    t = re.sub(r"(?<!Fr\. )(?<!St\. )(?<!Saint )(?<!Pope )(?<!of )\bStephen\b(?='?s? (?:" + v + r")\b)", STEPHEN, t)
+    # roles
+    both = ALEX + " and " + STEPHEN
+    t = re.sub(r"\b(?:[Tt]he|[Bb]oth)\s+(?:hosts|speakers)\b(?=\s+(?:[a-z]+))", both, t)
+    t = re.sub(r"\b[Tt]he speakers\b", both, t)
+    t = re.sub(r"\b[Tt]he (?:host|interviewer)\b(?=,?\s+(?:" + v + r"|and|then|also|" + re.escape(ALEX) + r")\b)", ALEX, t)
+    t = re.sub(r"\b[Tt]he host,?\s+(?=" + re.escape(ALEX) + ")", "", t)
+    t = re.sub(r"\b[Tt]he (?:speaker|guest)\b(?=\s+(?:" + ask + r")\b)", ALEX, t)
+    t = re.sub(r"\b[Tt]he (?:speaker|guest)\b(?='s\b|\s+(?:" + v + r")\b)", STEPHEN, t)
+    t = re.sub(r"(?<=thanks )the guest\b", STEPHEN, t)
+    t = re.sub(r"\b(?:[Tt]he )?[Ss]peaker\b(?= Fr\.)", "", t)
+    t = t.replace(ALEX + " " + ALEX, ALEX).replace(STEPHEN + " " + STEPHEN, STEPHEN)
+    return t[0].upper() + t[1:] if t[0].islower() and t.startswith(("fr.",)) else t
+
+
 def fold(s):
     s = unicodedata.normalize("NFKD", s.lower())
     return "".join(c for c in s if not unicodedata.combining(c))
@@ -86,9 +133,9 @@ def main(pb):
             sid = len(sections)
             sections.append(sid)
             sec_words.append(set(words(txt + " " + s.get("heading", "") + " " + s.get("summary", ""))))
-            ep_secs.append([s.get("heading", ""), s.get("summary", ""), start, s.get("topics", [])])
+            ep_secs.append([tidy(s.get("heading", "")), tidy(s.get("summary", "")), start, s.get("topics", [])])
         eps.append({"n": num, "t": meta.get("title") or title, "file": title,
-                    "sum": meta.get("summary", ""), "tp": meta.get("topics", []),
+                    "sum": tidy(meta.get("summary", "")), "tp": meta.get("topics", []),
                     "kt": meta.get("key_terms", []), "sc": meta.get("scripture", []),
                     "wc": [x.get("work") or x.get("author") for x in meta.get("works_cited", []) if x.get("work") or x.get("author")],
                     "sec": ep_secs})
