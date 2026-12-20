@@ -501,7 +501,9 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
         tail = f'<script src="/assets/player.js?v={asset_version()}"></script>'
         icons = (f'<link rel="icon" type="image/png" href="/assets/seasons/{season}/favicon-64.png">'
                  f'<link rel="apple-touch-icon" href="/assets/seasons/{season}/icon-180.png">'
-                 f'<meta property="og:image" content="https://{DOMAIN}/assets/seasons/{season}/original-1600.png">')
+                 f'<meta property="og:image" content="https://{DOMAIN}/assets/seasons/{season}/share-1200x630.png">'
+                 '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                 '<meta name="twitter:card" content="summary_large_image">')
     canon = f'<link rel="canonical" href="https://{DOMAIN}{canonical}">' if canonical else ""
     theme = {"purple": "#4A1466", "green": "#115442", "gold": "#987D5B", "red": "#E53023"}[season]
     return f"""<!DOCTYPE html>
