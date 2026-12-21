@@ -498,7 +498,7 @@ def layout(title, body, link, art, season, eps_json, desc, current="", preview=N
         icons = ""
     else:
         head_assets = f'<link rel="stylesheet" href="/assets/site.css?v={asset_version()}">'
-        tail = f'<script src="/assets/player.js?v={asset_version()}"></script>'
+        tail = f'<script src="/assets/player.js?v={asset_version()}"></script>' + CF_ANALYTICS
         icons = (f'<link rel="icon" type="image/png" href="/assets/seasons/{season}/favicon-64.png">'
                  f'<link rel="apple-touch-icon" href="/assets/seasons/{season}/icon-180.png">'
                  f'<meta property="og:image" content="https://{DOMAIN}/assets/seasons/{season}/share-1200x630.png">'
@@ -711,6 +711,10 @@ def members_links():
     except FileNotFoundError:
         pass
     return out
+
+
+# Cloudflare Web Analytics, as Alex pasted it (Dec 21). The token is a public site token. Live pages only, not the preview.
+CF_ANALYTICS = """<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "048c7d1c3ae44ca1884ba518e89579f9"}'></script><!-- End Cloudflare Web Analytics -->"""
 
 
 def file_version(*paths):
