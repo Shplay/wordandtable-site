@@ -315,7 +315,7 @@ def members_card():
     mark = f'<img class="patreon-logo" src="/assets/brand/{e(logo)}?v={asset_version()}" alt="Patreon" width="30" height="30">' if logo else ""
     return frame(f"""<div class="members"><div class="copy">
 {mark}<h2>Word &amp; Table Members</h2>
-<p>A special podcast series with Fr. Stephen going book by book through the Bible…</p>
+<p>A special podcast series with Fr. Stephen going book by book through the Bible. Members on Patreon get every series and its full archive.</p>
 <div class="listen"><a class="btn solid" href="{LINKS['members']}">Join on Patreon</a></div></div>
 {art}</div>""", label="Members", cls="patreon")
 
