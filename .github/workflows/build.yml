@@ -5,7 +5,10 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 12 * * *"   # daily, 6 AM Central
+    # GitHub often starts scheduled runs hours late, so build a few times a day.
+    - cron: "7 6 * * *"    # about 12:07 AM Central
+    - cron: "17 11 * * *"  # about 5:17 AM Central
+    - cron: "37 16 * * *"  # about 10:37 AM Central
   workflow_dispatch:
 permissions:
   contents: read
