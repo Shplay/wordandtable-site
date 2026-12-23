@@ -97,7 +97,7 @@ Ruth | 1 | https://www.patreon.com/wordandtable/posts/ruth-167929621?collection=
 Ruth | 2 | https://www.patreon.com/wordandtable/posts/whose-young-is-169057839?collection=932480
 Ruth | 3 | https://www.patreon.com/wordandtable/posts/spread-your-over-169058181?collection=932480
 Ruth | 4 | https://www.patreon.com/wordandtable/posts/he-shall-be-to-169058367?collection=932480
-# 1 Corinthians (Season 6). Episode 12 has no post listed yet, so it goes to the membership page.
+# 1 Corinthians (Season 6).
 1 Corinthians | 1 | https://www.patreon.com/wordandtable/posts/1-corinthians-171752178?collection=932480
 1 Corinthians | 2 | https://www.patreon.com/wordandtable/posts/foolishness-of-171752413?collection=932480
 1 Corinthians | 3 | https://www.patreon.com/wordandtable/posts/you-are-gods-173017864?collection=932480
@@ -109,3 +109,4 @@ Ruth | 4 | https://www.patreon.com/wordandtable/posts/he-shall-be-to-169058367?c
 1 Corinthians | 9 | https://www.patreon.com/wordandtable/posts/woman-is-not-of-176261600?collection=932480
 1 Corinthians | 10 | https://www.patreon.com/wordandtable/posts/it-is-not-lords-177081344?collection=932480
 1 Corinthians | 11 | https://www.patreon.com/wordandtable/posts/concerning-gifts-178293388?collection=932480
+1 Corinthians | 12 | https://www.patreon.com/wordandtable/posts/not-god-of-179158246?collection=932480
