@@ -115,6 +115,14 @@ SEASONS = {"Season 1": ("The Gospel of John", ALEX), "Season 2": ("Exodus", DANN
            "Season 6": ("1 Corinthians", DANNY)}
 
 
+def members_label(name):
+    """The episode label in a members file name ("John_16_mixdown" -> "16"), or None."""
+    if re.search(r"intro", name, re.I):
+        return "Introduction"
+    m = re.search(r"(?:Episode\s*|_\s*|\s|^[A-Za-z]+)(\d+(?:-\d+)?)", name)
+    return m.group(1) if m else None
+
+
 def members_files(pb):
     """[(metadata path, season name, episode label, host)], one per members episode (later edits win)."""
     picked = {}
@@ -124,13 +132,9 @@ def members_files(pb):
         if not season:
             continue
         name = os.path.basename(mf).split(" (transcribed")[0]
-        if re.search(r"intro", name, re.I):
-            ep = "Introduction"
-        else:
-            m = re.search(r"(?:Episode\s*|_\s*|\s|^[A-Za-z]+)(\d+(?:-\d+)?)", name)
-            if not m:
-                continue
-            ep = m.group(1)
+        ep = members_label(name)
+        if not ep:
+            continue
         key = (season[0], ep)
         better = re.search(r"edited|fixed|basic", name, re.I)
         if key not in picked or better:
