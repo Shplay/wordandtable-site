@@ -332,9 +332,11 @@ def ep_num(ep):
     return f'<small>Episode</small>{e(ep["num"])}' if ep["num"] else "<small>Bonus</small>"
 
 
-def ep_row(ep, link):
+def ep_row(ep, link, topics=None):
     text = " ".join([ep["title"], ep["summary"], " ".join(ep["keywords"]), ep["num"]]).lower()
-    return f"""<li class="ep" data-text="{e(text)}">
+    # on the search page each row carries its id and topics, for the search and the topic buttons
+    extra = f' data-id="{e(ep["id"])}" data-topics="{e(topics)}"' if topics is not None else ""
+    return f"""<li class="ep" data-text="{e(text)}"{extra}>
 <div class="num">{ep_num(ep)}</div>
 <div><h3><a href="{link('ep', ep['slug'])}">{e(ep['title'])}</a></h3>
 <p>{e(ep['summary'])}</p>
@@ -419,7 +421,7 @@ def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
 <section class="band" style="padding-top:0"><div class="wrap" style="max-width:820px">{latest_card}</div></section>
 {fleuron()}
 <section class="band"><div class="wrap">
-<div class="head"><h2>Recent episodes</h2><a href="{link('episodes')}">All episodes</a></div>
+<div class="head"><h2>Recent episodes</h2><a href="{link('episodes')}">Search episodes</a></div>
 <ul class="eps">{recent}</ul>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -427,21 +429,47 @@ def home(show, eps, link, art, season_name, mark="/assets/wordmark-mask.png"):
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
 <div class="tiles">
-{frame(f'<h3>Episodes by topic</h3><p>Looking for baptism, the Eucharist, the Daily Office or the councils? Search every episode by topic, or by any word said on the show.</p><a class="more" href="{link("topics")}">Open the topic index</a>', label="Index", cls="tile")}
+{frame(f'<h3>Search episodes</h3><p>Looking for baptism, the Eucharist, the Daily Office or the councils? Search every episode by topic, or by any word said on the show.</p><a class="more" href="{link("episodes")}">Search episodes</a>', label="Index", cls="tile")}
 {frame(f'<h3>Saint Paul&#39;s House of Formation</h3><p>Courses in Scripture, theology and worship for Anglicans who want to go deeper.</p><a class="more" href="{LINKS["sphf"]}">See the courses</a>', label="Courses", cls="tile")}
 {frame(f'<h3>Write to the show</h3><p>Questions, ideas for an episode, or a note about something we said.</p><a class="more" href="mailto:{LINKS["email"]}">Email us</a>', label="Letters", cls="tile")}
 </div></div></section>"""
 
 
-def episodes_page(eps, link):
-    rows = "".join(ep_row(x, link) for x in eps)
+def topic_slug(head):
+    return slugify(head)
+
+
+def search_box(ver, placeholder="Try purgatory, Athanasius or John 6"):
+    return (f'<div class="search tsearch" id="tsearch" data-src="/topics/search.json?v={ver}" data-words="/topics/words.json?v={ver}">'
+            '<label class="sr" for="tq">Search every episode</label>'
+            f'<input id="tq" type="search" placeholder="{e(placeholder)}" autocomplete="off" enterkeyhint="search">'
+            '</div>')
+
+
+def episodes_page(eps, link, groups, has_search, ver):
+    """Search episodes: the full search, the topic buttons, then every episode."""
+    tops = {}
+    for h, _, items in groups:
+        for x in items:
+            tops.setdefault(x["slug"], []).append(topic_slug(h))
+    rows = "".join(ep_row(x, link, " ".join(tops.get(x["slug"], []))) for x in eps)
+    nav = "".join(f'<a href="{link("episodes")}?topic={topic_slug(h)}" data-topic="{topic_slug(h)}" data-name="{e(h)}">{e(h)}<span>{len(items)}</span></a>'
+                  for h, _, items in groups if items)
+    box = search_box(ver) if has_search else (
+        '<div class="search" id="tsearch"><label class="sr" for="tq">Search episodes</label>'
+        '<input id="tq" type="search" placeholder="Search by title or topic" autocomplete="off"></div>')
+    lede = ("Search every episode by subject, person, book of the Bible or any word said on the show. "
+            "Each result plays from the moment it comes up.")
     return f"""<section class="band"><div class="wrap">
 <p class="plate">The archive</p>
-<h1>All episodes</h1>
-<div class="search"><label class="sr" for="q">Search episodes</label>
-<input id="q" type="search" placeholder="Search by title or topic, like baptism or Nicaea" autocomplete="off">
-</div>
-<p class="count" id="count"></p>
+<h1>Search episodes</h1>
+<p class="lede">{lede}</p>
+{box}
+<nav class="topicnav" id="topicnav" aria-label="Topics">{nav}<a class="browse" href="{link("topics")}">Browse by topic</a></nav>
+<div class="listhead" id="listhead"><p class="count" id="tcount" role="status">{len(eps)} episodes</p>
+<button class="btn sm" id="tclear" type="button" hidden>Show all episodes</button></div>
+<ol class="hits" id="hits" hidden></ol>
+<button class="btn" id="tmore" type="button" hidden>Show more</button>
 <ul class="eps" id="all">{rows}</ul>
 </div></section>"""
 
@@ -487,11 +515,10 @@ def about_page(show, link):
 
 def layout(title, body, link, art, season, eps_json, desc, current="", preview=None, canonical=""):
     """preview: None for the real site, or a dict with css, js, favicon and a bar of extra HTML."""
-    nav = [("episodes", "Episodes"), ("about", "About"), ("members", "Members")]
+    nav = [("episodes", "Search episodes"), ("about", "About"), ("members", "Members")]
     links = "".join(
         f'<a href="{LINKS["members"] if k == "members" else link(k)}"{" aria-current=\"page\"" if k == current else ""}>{t}</a>'
         for k, t in nav)
-    links += f'<a href="{link("topics") if LINKS["index"] == "/topics/" else LINKS["index"]}"{" aria-current=\"page\"" if current == "topics" else ""}>Topic index</a>'
     if preview:
         head_assets = f"<style>{preview['css']}</style>"
         tail = f"<script>{preview['js']}</script>"
@@ -727,7 +754,8 @@ def file_version(*paths):
     return h.hexdigest()[:10]
 
 
-def topics_page(eps, link, groups, has_search, ver):
+def topics_page(eps, link, groups):
+    """Browse by topic: a card of episodes for each topic."""
     def tid(h):
         return "t-" + slugify(h)
     nav = "".join(f'<a href="#{tid(h)}">{e(h)}<span>{len(items)}</span></a>' for h, _, items in groups if items)
@@ -740,25 +768,15 @@ def topics_page(eps, link, groups, has_search, ver):
         body = (f'<h2 id="{tid(h)}">{e(h)}</h2>' + (f'<p class="note">{e(note)}</p>' if note else "") +
                 f'<ul class="tlist">{lis}</ul>')
         cards.append(frame(body, label=f"{len(items)} episode{'' if len(items) == 1 else 's'}", cls="topic"))
-    search = ""
-    if has_search:
-        search = (f'<div class="search tsearch" id="tsearch" data-src="/topics/search.json?v={ver}" data-words="/topics/words.json?v={ver}">'
-                  '<label class="sr" for="tq">Search every episode</label>'
-                  '<input id="tq" type="search" placeholder="Try purgatory, Athanasius or John 6" autocomplete="off" enterkeyhint="search">'
-                  '</div><p class="count" id="tcount" role="status"></p><ol class="hits" id="hits" hidden></ol>'
-                  '<button class="btn" id="tmore" type="button" hidden>Show more</button>')
-    lede = ("Search every episode by subject, person, book of the Bible or any word said on the show. "
-            "Each result plays from the moment it comes up." if has_search else
-            "Every episode, sorted by subject.")
-    return f"""<section class="band"><div class="wrap">
+    # old topic index links with a search (/topics/?q=...) now open the search page
+    redirect = ('<script>(()=>{const q=new URLSearchParams(location.search).get("q");'
+                f'if(q)location.replace("{link("episodes")}?q="+encodeURIComponent(q));}})()</script>')
+    return f"""{redirect}<section class="band"><div class="wrap">
 <p class="plate">Topic index</p>
-<h1>Episodes by topic</h1>
-<p class="lede">{lede}</p>
-{search}
-<div id="browse">
+<h1>Browse by topic</h1>
+<p class="lede">Every episode, sorted by subject. To search by any word said on the show, use <a href="{link("episodes")}">Search episodes</a>.</p>
 <nav class="topicnav" aria-label="Topics">{nav}</nav>
 <div class="topics">{"".join(cards)}</div>
-</div>
 </div></section>"""
 
 
@@ -798,7 +816,6 @@ def build_site(show, eps, out, season_setting=None, base=""):
     allj = player_json(eps)
     desc = "Word & Table: a weekly podcast on liturgy, sacrament and the great tradition of Christian worship."
     write("/", page("Word & Table podcast", home(show, eps, link, art, season_name), player_json(eps[:7]), desc, canonical="/"))
-    write("/episodes/", page("All episodes · Word & Table", episodes_page(eps, link), allj, desc, "episodes", "/episodes/"))
     write("/about/", page("About · Word & Table", about_page(show, link), "[]", desc, "about", "/about/"))
     groups, missing = topic_groups(eps)
     sdata, report = search_data(eps)
@@ -811,17 +828,20 @@ def build_site(show, eps, out, season_setting=None, base=""):
         shutil.copy(os.path.join(HERE, "data", "search-words.json"), os.path.join(out, "topics", "words.json"))
     with open(os.path.join(out, "topics", "report.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(report + ["", f"{len(missing)} topic list entries with no episode:"] + missing) + "\n")
-    tpage = page("Episodes by topic · Word & Table", topics_page(eps, link, groups, sdata is not None, ver), allj,
-                 "Search every Word & Table episode by topic, person, book of the Bible or word.", "topics", "/topics/")
-    tpage = tpage.replace("</body>", f'<script src="/assets/topics.js?v={asset_version()}"></script>\n</body>', 1)
-    write("/topics/", tpage)
+    spage = page("Search episodes · Word & Table", episodes_page(eps, link, groups, sdata is not None, ver), allj,
+                 "Search every Word & Table episode by topic, person, book of the Bible or any word said on the show.",
+                 "episodes", "/episodes/")
+    spage = spage.replace("</body>", f'<script src="/assets/topics.js?v={asset_version()}"></script>\n</body>', 1)
+    write("/episodes/", spage)
+    write("/topics/", page("Browse by topic · Word & Table", topics_page(eps, link, groups), "[]",
+                           "Every Word & Table episode, sorted by topic.", "episodes", "/topics/"))
     for i, ep in enumerate(eps):
         prev = eps[i + 1] if i + 1 < len(eps) else None
         nxt = eps[i - 1] if i > 0 else None
         write(f"/episodes/{ep['slug']}/", page(f"{ep['title']} · Word & Table", episode_page(ep, prev, nxt, link),
                                                player_json([ep]), ep["summary"] or desc, "episodes", f"/episodes/{ep['slug']}/"))
     write("404.html", page("Page not found · Word & Table",
-                           '<section class="band"><div class="wrap"><h1>That page isn\'t here</h1><p>Try <a href="/episodes/">all episodes</a> or the <a href="/">home page</a>.</p></div></section>',
+                           '<section class="band"><div class="wrap"><h1>That page isn\'t here</h1><p>Try <a href="/episodes/">searching the episodes</a> or the <a href="/">home page</a>.</p></div></section>',
                            "[]", desc))
     with open(os.path.join(out, "CNAME"), "w") as f:
         f.write(DOMAIN + "\n")
@@ -859,7 +879,7 @@ def build_preview(show, eps, path, season_setting=None):
               "document.querySelectorAll('[data-season-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));"
               "document.querySelectorAll('.art-col .label,.wheelcard .label,.logocard .label').forEach(l=>l.hidden=true);});")
     views = [f'<div class="view" id="v-home" data-nav="">{home(show, eps, link, arts[season], season_name, mark)}</div>',
-             f'<div class="view" id="v-episodes" data-nav="episodes">{episodes_page(eps, link)}</div>',
+             f'<div class="view" id="v-episodes" data-nav="episodes">{episodes_page(eps, link, topic_groups(eps)[0], False, "")}</div>',
              f'<div class="view" id="v-about" data-nav="about">{about_page(show, link)}</div>']
     for i, ep in enumerate(eps):
         prev = eps[i + 1] if i + 1 < len(eps) else None

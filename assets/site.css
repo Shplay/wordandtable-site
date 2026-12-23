@@ -271,3 +271,11 @@ footer .plate{color:var(--brass-300)}
 /* small Patreon P on the edge of members search results */
 .hit.members{position:relative;padding-right:44px}
 .hit.members::after{content:"";position:absolute;top:22px;right:0;width:26px;height:26px;background:#000;-webkit-mask:center/contain no-repeat url("brand/patreon.svg");mask:center/contain no-repeat url("brand/patreon.svg")}
+/* Search episodes page: topic buttons narrow the list; Browse by topic opens the topic cards */
+.topicnav a[aria-current]{background:var(--season);color:var(--season-fg);border-color:var(--season)}
+.topicnav a[aria-current] span{color:inherit}
+.topicnav a.browse{background:var(--ink);color:var(--parch-50);border-color:var(--ink)}
+.topicnav a.browse:hover{background:var(--season);color:var(--season-fg);border-color:var(--season)}
+.listhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 6px;scroll-margin-top:90px}
+.listhead .count{margin:0}
+#all{scroll-margin-top:140px}

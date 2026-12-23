@@ -1,11 +1,29 @@
-/* Topic index search: loads the PaulBase-built index on first use and searches titles, topics,
-   key terms, Scripture, section summaries and the words of every transcript. */
+/* Search episodes page: the full search (the PaulBase-built index, loaded on first use, searches titles,
+   topics, key terms, Scripture, section summaries and the words of every transcript), the topic buttons
+   that narrow the episode list to one topic, and the list of every episode. */
 {
   const box = document.getElementById('tsearch');
   if (box) {
     const q = document.getElementById('tq'), hits = document.getElementById('hits'),
-          count = document.getElementById('tcount'), browse = document.getElementById('browse'),
-          more = document.getElementById('tmore');
+          count = document.getElementById('tcount'), list = document.getElementById('all'),
+          more = document.getElementById('tmore'), clear = document.getElementById('tclear'),
+          nav = document.getElementById('topicnav');
+    const rows = list ? [...list.querySelectorAll('.ep')] : [];
+    const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const rowText = rows.map(r => ' ' + norm(r.dataset.text) + ' ');
+    let topic = null;
+
+    // the episode list, all of it or one topic's episodes
+    const showList = () => {
+      hits.hidden = true; more.hidden = true; list.hidden = false;
+      let n = 0;
+      rows.forEach(r => { const on = !topic || (' ' + r.dataset.topics + ' ').includes(' ' + topic + ' '); r.hidden = !on; if (on) n++; });
+      const link = topic && nav.querySelector(`[data-topic="${topic}"]`);
+      nav.querySelectorAll('[data-topic]').forEach(a => a.toggleAttribute('aria-current', a === link));
+      count.textContent = link ? `${link.dataset.name}: ${n} episode${n === 1 ? '' : 's'}` : `${rows.length} episodes`;
+      clear.hidden = !link;
+    };
+    const setUrl = (k, v) => history.replaceState(null, '', v ? `${location.pathname}?${k}=${encodeURIComponent(v)}` : location.pathname);
     const STOP = new Set(('a about after all also am an and any are as at be because been before but by can could did do does ' +
       'for from had has have he her here him his how i if in into is it its just me more most my no not now of on or other our ' +
       'out over she should so some such than that the their them then there these they this those to too up very was we were ' +
@@ -24,7 +42,7 @@
       return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 
     let data = null, W = null, keys = null, loading = null, secs = [], fields = [];
-    const load = () => loading || (loading = Promise.all([
+    const load = () => !box.dataset.src ? Promise.resolve() : loading || (loading = Promise.all([
       fetch(box.dataset.src).then(r => r.json()), fetch(box.dataset.words).then(r => r.json())
     ]).then(([d, w]) => {
       data = d; W = w; keys = Object.keys(w).sort();
@@ -64,11 +82,12 @@
 
     const search = () => {
       const raw = q.value.trim();
-      const qs = raw ? '?q=' + encodeURIComponent(raw) : location.pathname;
-      history.replaceState(null, '', raw ? qs : location.pathname);
+      if (raw) { topic = null; setUrl('q', raw); } else setUrl(topic ? 'topic' : '', topic);
       terms = [...new Set(words(raw))];
-      if (!terms.length) { hits.hidden = true; more.hidden = true; browse.hidden = false; count.textContent = raw ? 'Type a longer word to search.' : ''; return; }
-      if (!data) { count.textContent = 'Loading the index…'; load().then(() => { if (data) search(); }); return; }
+      if (!terms.length) { showList(); if (raw) count.textContent = 'Type a longer word to search.'; return; }
+      nav.querySelectorAll('[data-topic]').forEach(a => a.removeAttribute('aria-current')); clear.hidden = true;
+      if (!data && box.dataset.src) { count.textContent = 'Loading the index…'; load().then(() => { if (data) search(); }); return; }
+      if (!data) { data = []; W = W || {}; keys = keys || []; }
       const phrase = terms.length > 1 ? fold(raw).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() : '';
       const per = terms.map(post);
       const best = new Map();
@@ -106,14 +125,24 @@
         ranked.push({ ep, score, parts: b.list });
       });
       ranked.sort((a, b) => b.score - a.score);
-      browse.hidden = true; hits.hidden = false; shown = 0; hits.innerHTML = '';
+      // episodes not in the index yet (the newest ones) still turn up by their title and description
+      const have = new Set(ranked.map(r => r.ep.id).filter(Boolean));
+      const plain = norm(raw).split(' ').filter(w => w.length > 1 || /\d/.test(w));
+      rows.forEach((r, i) => { if (!have.has(r.dataset.id) && plain.length && plain.every(w => rowText[i].includes(w))) ranked.push({ row: r, parts: [] }); });
+      list.hidden = true; hits.hidden = false; shown = 0; hits.innerHTML = '';
       count.textContent = ranked.length ? `${ranked.length} episode${ranked.length > 1 ? 's' : ''} found` : 'No episodes match that search. Try fewer or different words.';
       show();
     };
 
     const show = () => {
       const next = ranked.slice(shown, shown + 25);
-      hits.insertAdjacentHTML('beforeend', next.map(({ ep, parts }) => {
+      hits.insertAdjacentHTML('beforeend', next.map(({ ep, parts, row }) => {
+        if (row) {
+          const a = row.querySelector('h3 a'), num = row.querySelector('.num').textContent.replace(/^Episode/, 'Episode ');
+          return `<li class="hit"><div class="hn">${esc(num)}</div><h3><a href="${esc(a.getAttribute('href'))}">${mark(a.textContent)}</a></h3>
+<p class="sec">${mark(row.querySelector('p').textContent, 260)}</p><div class="acts">
+<button class="btn solid sm" type="button" data-ep="${esc(row.dataset.id)}" data-at="0">Play</button></div></li>`;
+        }
         const top = parts[0], others = parts.slice(1, 4).sort((a, b) => a.s.at - b.s.at);
         const head = top
           ? `<p class="sec"><strong>${mark(top.s.h)}.</strong> ${mark(top.s.s, 260)}</p>`
@@ -141,7 +170,17 @@
     q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 160); });
     q.addEventListener('focus', () => { load(); }, { once: true });
     q.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); q.blur(); search(); } });
-    const start = new URLSearchParams(location.search).get('q');
+    nav.addEventListener('click', ev => {
+      const a = ev.target.closest('[data-topic]'); if (!a) return;
+      ev.preventDefault(); q.value = ''; terms = [];
+      topic = topic === a.dataset.topic ? null : a.dataset.topic;
+      setUrl('topic', topic); showList();
+      list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    clear.addEventListener('click', () => { topic = null; q.value = ''; setUrl(); showList(); });
+
+    const params = new URLSearchParams(location.search), start = params.get('q');
     if (start) { q.value = start; search(); }
+    else { topic = params.get('topic'); if (topic && !nav.querySelector(`[data-topic="${topic}"]`)) topic = null; showList(); }
   }
 }
