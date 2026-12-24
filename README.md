@@ -11,6 +11,11 @@ Simplecast is all it takes; the site picks it up on its next daily build.
 - `.github/workflows/build.yml` rebuilds and publishes every day on GitHub Pages.
 - `python3 build.py --feed sample/feed-sample.xml --preview preview.html` makes the one-file preview.
 
+## Better transcripts for the search
+`python3 tools/update_transcripts.py FOLDER` swaps the new `.srt` files in FOLDER into the episode search
+(add `--dry-run` to only see the report). Headings, summaries and the search itself stay as they are.
+Commit `data/search-words.json` afterwards.
+
 ## Changing the season
 `season.txt` holds one word. `auto` (the default) picks the art from the church calendar
 each morning: Advent and Lent purple; Christmas, Easter and the calendar's white feasts gold;
